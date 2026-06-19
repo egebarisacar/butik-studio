@@ -10,8 +10,10 @@ Vitrin deposu: `manavgat-butik` (GitHub Pages, salt-okunur statik). Studio, vitr
 cp .env.example .env.local
 # .env.local içini doldur (aşağıya bak)
 npm install
-npm run dev          # http://localhost:5173
+npm run dev          # http://localhost:5173 (port doluysa 5174)
 ```
+
+> **Yerel ortam notu (Mac):** Bu makinede sistem Node yoktur; node/npm yalnız conda env `manavgat-butik` içindedir. Komutlardan önce `conda activate manavgat-butik` çalıştırın (vitrin reposuyla aynı env). `vite.config.ts` `@` → `src/` alias'ı tanımlıdır (`@types/node` ile); bu olmadan `@/...` import'ları çözülmez.
 
 ## Env Değişkenleri
 
