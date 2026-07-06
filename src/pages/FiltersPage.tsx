@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Plus, Pencil, Trash2, ChevronDown, ChevronRight } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { slugify, SLUG_RE, RESERVED_SLUGS } from "@/lib/slug";
 import type { Filter, FilterOption } from "@/types";
 
 export function FiltersPage() {
@@ -34,37 +35,39 @@ export function FiltersPage() {
       setError("Filtre adi zorunludur.");
       return;
     }
-    const s =
-      filterSlug.trim() ||
-      filterName
-        .toLowerCase()
-        .replace(/\s+/g, "-")
-        .replace(/[^a-z0-9-]/g, "");
-    if (["category", "sort", "q"].includes(s)) {
+    const s = filterSlug.trim() ? slugify(filterSlug) : slugify(filterName);
+    if (!s || !SLUG_RE.test(s)) {
+      setError("Gecerli bir slug uretilemedi (yalniz kucuk harf, rakam, tire).");
+      return;
+    }
+    // Vitrin query param'lariyla cakisan slug'lar yasak (gender/fiyat dahil)
+    if (RESERVED_SLUGS.includes(s)) {
       setError("Bu slug rezerve edilmistir.");
       return;
     }
     setSaving(true);
     setError(null);
-    try {
-      if (isNewFilter) {
-        const max = Math.max(0, ...filters.map((f) => f.sort_order));
-        await supabase
-          .from("filters")
-          .insert({ slug: s, name: { tr: filterName }, sort_order: max + 1 });
-      } else if (editingFilter) {
-        await supabase
-          .from("filters")
-          .update({ slug: s, name: { ...(editingFilter.name as object), tr: filterName } })
-          .eq("id", editingFilter.id);
-      }
+    // Supabase istemcisi throw etmez — error alanı kontrol edilir (RLS/unique reddi dahil)
+    let dbError = null;
+    if (isNewFilter) {
+      const max = Math.max(0, ...filters.map((f) => f.sort_order));
+      ({ error: dbError } = await supabase
+        .from("filters")
+        .insert({ slug: s, name: { tr: filterName }, sort_order: max + 1 }));
+    } else if (editingFilter) {
+      ({ error: dbError } = await supabase
+        .from("filters")
+        .update({ slug: s, name: { ...(editingFilter.name as object), tr: filterName } })
+        .eq("id", editingFilter.id));
+    }
+    if (dbError) {
+      setError(dbError.code === "23505" ? "Bu slug zaten kullaniliyor." : "Kaydedilemedi.");
+    } else {
       setIsNewFilter(false);
       setEditingFilter(null);
       setFilterName("");
       setFilterSlug("");
       await load();
-    } catch {
-      setError("Kaydedilemedi.");
     }
     setSaving(false);
   }
@@ -72,7 +75,11 @@ export function FiltersPage() {
   async function deleteFilter(id: string) {
     if (!confirm("Bu filtreyi (tum secenekleriyle birlikte) silmek istediginizden emin misiniz?"))
       return;
-    await supabase.from("filters").delete().eq("id", id);
+    const { error: delErr } = await supabase.from("filters").delete().eq("id", id);
+    if (delErr) {
+      setError("Silinemedi.");
+      return;
+    }
     await load();
   }
 
@@ -81,44 +88,48 @@ export function FiltersPage() {
       setError("Secenek etiketi zorunludur.");
       return;
     }
-    const s =
-      optionSlug.trim() ||
-      optionLabel
-        .toLowerCase()
-        .replace(/\s+/g, "-")
-        .replace(/[^a-z0-9-]/g, "");
+    const s = optionSlug.trim() ? slugify(optionSlug) : slugify(optionLabel);
+    if (!s || !SLUG_RE.test(s)) {
+      setError("Gecerli bir slug uretilemedi (yalniz kucuk harf, rakam, tire).");
+      return;
+    }
     setSaving(true);
     setError(null);
-    try {
-      const filter = filters.find((f) => f.id === filterId);
-      const existingOptions = filter?.filter_options ?? [];
-      if (isNewOption) {
-        const max = Math.max(0, ...existingOptions.map((o) => o.sort_order));
-        await supabase.from("filter_options").insert({
-          filter_id: filterId,
-          slug: s,
-          label: { tr: optionLabel },
-          sort_order: max + 1,
-        });
-      } else if (editingOption) {
-        await supabase
-          .from("filter_options")
-          .update({ slug: s, label: { ...(editingOption.label as object), tr: optionLabel } })
-          .eq("id", editingOption.id);
-      }
+    const filter = filters.find((f) => f.id === filterId);
+    const existingOptions = filter?.filter_options ?? [];
+    let dbError = null;
+    if (isNewOption) {
+      const max = Math.max(0, ...existingOptions.map((o) => o.sort_order));
+      ({ error: dbError } = await supabase.from("filter_options").insert({
+        filter_id: filterId,
+        slug: s,
+        label: { tr: optionLabel },
+        sort_order: max + 1,
+      }));
+    } else if (editingOption) {
+      ({ error: dbError } = await supabase
+        .from("filter_options")
+        .update({ slug: s, label: { ...(editingOption.label as object), tr: optionLabel } })
+        .eq("id", editingOption.id));
+    }
+    if (dbError) {
+      setError(dbError.code === "23505" ? "Bu slug zaten kullaniliyor." : "Kaydedilemedi.");
+    } else {
       setIsNewOption(null);
       setEditingOption(null);
       setOptionLabel("");
       setOptionSlug("");
       await load();
-    } catch {
-      setError("Kaydedilemedi.");
     }
     setSaving(false);
   }
 
   async function deleteOption(id: string) {
-    await supabase.from("filter_options").delete().eq("id", id);
+    const { error: delErr } = await supabase.from("filter_options").delete().eq("id", id);
+    if (delErr) {
+      setError("Silinemedi.");
+      return;
+    }
     await load();
   }
 

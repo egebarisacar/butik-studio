@@ -7,6 +7,7 @@ const LOCALE_LABEL: Record<string, string> = { tr: "TR", en: "EN", de: "DE", ru:
 
 // Bilinen içerik anahtarları
 const CONTENT_KEYS = [
+  { key: "announcement", label: "Duyuru Cubugu" },
   { key: "legal.kvkk", label: "KVKK Aydinlatma" },
   { key: "legal.gizlilik", label: "Gizlilik ve Cerez" },
   { key: "legal.kullanim", label: "Kullanim Kosullari" },
@@ -20,6 +21,7 @@ export function SiteContentPage() {
   const [value, setValue] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function load() {
     const { data } = await supabase
@@ -46,20 +48,23 @@ export function SiteContentPage() {
   async function handleSave() {
     setSaving(true);
     setSaved(false);
+    setError(null);
     const existing = contents[activeKey];
     const newValue = {
       ...((existing?.value as Record<string, string>) ?? {}),
       [activeLocale]: value,
     };
-    try {
-      await supabase
-        .from("site_content")
-        .upsert({ key: activeKey, value: newValue }, { onConflict: "key" });
+    // Supabase istemcisi throw etmez — error alanı kontrol edilmezse
+    // basarisiz kayit "Kaydedildi" gibi gorunur (RLS/CHECK reddi dahil).
+    const { error: upsertErr } = await supabase
+      .from("site_content")
+      .upsert({ key: activeKey, value: newValue }, { onConflict: "key" });
+    if (upsertErr) {
+      setError("Kaydedilemedi. Tekrar deneyin.");
+    } else {
       await load();
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
-    } catch {
-      /* görmezden gel */
     }
     setSaving(false);
   }
@@ -143,9 +148,11 @@ export function SiteContentPage() {
         <p
           style={{ fontSize: "11px", color: "var(--color-taupe)", marginBottom: "var(--space-2)" }}
         >
-          {activeLocale === "tr"
-            ? "TR metni zorunludur; diger diller bos birakılırsa TR fallback goruntulenir."
-            : "Bos birakılırsa TR metni kullanilir. Ceviri pipeline K4 korumasi: TR degismemisse otomatik ceviri bu alani ezmez."}
+          {activeKey === "announcement"
+            ? "Vitrinin en ustundeki ince bantta gorunur (tek satir). Bos birakilirsa varsayilan slogan gosterilir."
+            : activeLocale === "tr"
+              ? "TR metni zorunludur; diger diller bos birakılırsa TR fallback goruntulenir."
+              : "Bos birakılırsa TR metni kullanilir. Ceviri pipeline K4 korumasi: TR degismemisse otomatik ceviri bu alani ezmez."}
         </p>
         <textarea
           value={value}
@@ -186,6 +193,7 @@ export function SiteContentPage() {
           {saving ? "Kaydediliyor..." : "Kaydet"}
         </button>
         {saved && <span style={{ fontSize: "12px", color: "var(--color-clay)" }}>Kaydedildi</span>}
+        {error && <span style={{ fontSize: "12px", color: "var(--color-rust)" }}>{error}</span>}
       </div>
     </div>
   );

@@ -18,6 +18,7 @@ export default defineConfig({
         name: "Manavgat Butik Studio",
         short_name: "MB Studio",
         description: "Manavgat Butik içerik ve tasarım yönetimi",
+        lang: "tr",
         start_url: "/",
         display: "standalone",
         background_color: "#F6F4EF",
@@ -32,7 +33,9 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
+            // Yalnız REST/Storage GET'leri önbelleğe alınır; /auth/ uçları
+            // (oturum/kullanıcı yanıtları) cihaz önbelleğine yazılmaz.
+            urlPattern: /^https:\/\/.*\.supabase\.co\/(rest|storage)\/v1\/.*/i,
             handler: "NetworkFirst",
             options: { cacheName: "supabase-cache", networkTimeoutSeconds: 10 },
           },

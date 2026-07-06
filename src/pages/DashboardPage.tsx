@@ -1,31 +1,121 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Package, Tag, SlidersHorizontal, Send } from "lucide-react";
+import {
+  Package,
+  Tag,
+  SlidersHorizontal,
+  Send,
+  TriangleAlert,
+  History,
+  Palette,
+} from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useEditor } from "@/hooks/useEditor";
+import * as ST from "@/lib/styles";
+
+interface ProductRow {
+  id: string;
+  status: string;
+  images: string[] | null;
+  shopier_url: string | null;
+  category_id: string | null;
+  stock_quantity: number;
+}
+
+interface AuditRow {
+  id: number;
+  action: string;
+  table_name: string;
+  created_at: string;
+}
 
 interface Stats {
   products: { active: number; draft: number; archived: number };
   categories: number;
+  warnings: { label: string; count: number; to: string }[];
 }
+
+const ACTION_LABEL: Record<string, string> = {
+  insert: "eklendi",
+  update: "guncellendi",
+  delete: "silindi",
+};
+
+const TABLE_LABEL: Record<string, string> = {
+  products: "Urun",
+  categories: "Kategori",
+  theme_tokens: "Tema",
+  site_content: "Icerik",
+  layout_config: "Duzen",
+  theme_presets: "Preset",
+  site_images: "Site gorseli",
+};
 
 export function DashboardPage() {
   const editorState = useEditor();
   const [stats, setStats] = useState<Stats | null>(null);
+  const [lastRebuild, setLastRebuild] = useState<string | null>(null);
+  const [activity, setActivity] = useState<AuditRow[]>([]);
 
   useEffect(() => {
     async function loadStats() {
-      const [{ data: products }, { count: catCount }] = await Promise.all([
-        supabase.from("products").select("status"),
-        supabase.from("categories").select("*", { count: "exact", head: true }),
-      ]);
+      const [{ data: products }, { count: catCount }, { data: rebuild }, { data: audit }] =
+        await Promise.all([
+          supabase
+            .from("products")
+            .select("id,status,images,shopier_url,category_id,stock_quantity"),
+          supabase.from("categories").select("*", { count: "exact", head: true }),
+          supabase
+            .from("rebuild_log")
+            .select("triggered_at")
+            .order("triggered_at", { ascending: false })
+            .limit(1)
+            .maybeSingle(),
+          supabase
+            .from("audit_log")
+            .select("id,action,table_name,created_at")
+            .order("created_at", { ascending: false })
+            .limit(8),
+        ]);
 
       if (products) {
-        const active = products.filter((p) => p.status === "active").length;
-        const draft = products.filter((p) => p.status === "draft").length;
-        const archived = products.filter((p) => p.status === "archived").length;
-        setStats({ products: { active, draft, archived }, categories: catCount ?? 0 });
+        const rows = products as ProductRow[];
+        const active = rows.filter((p) => p.status === "active");
+        const draft = rows.filter((p) => p.status === "draft").length;
+        const archived = rows.filter((p) => p.status === "archived").length;
+
+        // Icerik saglik uyarilari — yayindaki urunlerde eksik veri
+        const warnings = [
+          {
+            label: "Gorselsiz yayinda urun",
+            count: active.filter((p) => !p.images || p.images.length === 0).length,
+            to: "/urunler",
+          },
+          {
+            label: "Shopier linki olmayan yayinda urun",
+            count: active.filter((p) => !p.shopier_url).length,
+            to: "/urunler",
+          },
+          {
+            label: "Kategorisiz yayinda urun",
+            count: active.filter((p) => !p.category_id).length,
+            to: "/urunler",
+          },
+          {
+            label: "Stogu tukenen yayinda urun",
+            count: active.filter((p) => p.stock_quantity === 0).length,
+            to: "/urunler",
+          },
+        ].filter((w) => w.count > 0);
+
+        setStats({
+          products: { active: active.length, draft, archived },
+          categories: catCount ?? 0,
+          warnings,
+        });
       }
+      if (rebuild) setLastRebuild((rebuild as { triggered_at: string }).triggered_at);
+      if (audit) setActivity(audit as AuditRow[]);
     }
     void loadStats();
   }, []);
@@ -35,17 +125,13 @@ export function DashboardPage() {
   return (
     <div style={{ padding: "var(--space-8)", maxWidth: "800px" }}>
       <div style={{ marginBottom: "var(--space-8)" }}>
-        <h1
-          style={{
-            fontFamily: "var(--font-display)",
-            fontSize: "24px",
-            color: "var(--color-ink)",
-            marginBottom: "var(--space-1)",
-          }}
-        >
-          Pano
-        </h1>
-        <p style={{ fontSize: "12px", color: "var(--color-taupe)" }}>{email}</p>
+        <h1 style={{ ...ST.pageTitle, fontSize: "24px", marginBottom: "var(--space-1)" }}>Pano</h1>
+        <p style={ST.mutedText}>
+          {email}
+          {lastRebuild && (
+            <span> &middot; Son yayin: {new Date(lastRebuild).toLocaleString("tr-TR")}</span>
+          )}
+        </p>
       </div>
 
       {/* Hızlı istatistikler */}
@@ -55,7 +141,7 @@ export function DashboardPage() {
             display: "grid",
             gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))",
             gap: "var(--space-4)",
-            marginBottom: "var(--space-10)",
+            marginBottom: "var(--space-8)",
           }}
         >
           <StatCard label="Yayinda Urun" value={stats.products.active} color="var(--color-clay)" />
@@ -65,20 +151,39 @@ export function DashboardPage() {
         </div>
       )}
 
+      {/* İçerik sağlık uyarıları */}
+      {stats && stats.warnings.length > 0 && (
+        <div style={{ marginBottom: "var(--space-8)" }}>
+          <h2 style={ST.sectionTitle}>Icerik Uyarilari</h2>
+          <div style={{ display: "grid", gap: "var(--space-2)" }}>
+            {stats.warnings.map((w) => (
+              <Link
+                key={w.label}
+                to={w.to}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "var(--space-3)",
+                  padding: "var(--space-3) var(--space-4)",
+                  border: "1px solid var(--color-sand)",
+                  backgroundColor: "var(--color-linen)",
+                  textDecoration: "none",
+                  color: "var(--color-charcoal)",
+                  fontSize: "13px",
+                }}
+              >
+                <TriangleAlert size={14} style={{ color: "var(--color-rust)", flexShrink: 0 }} />
+                <span style={{ flex: 1 }}>{w.label}</span>
+                <span style={{ fontWeight: 600 }}>{w.count}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Hızlı erişim */}
-      <div>
-        <h2
-          style={{
-            fontFamily: "var(--font-display)",
-            fontSize: "14px",
-            color: "var(--color-taupe)",
-            letterSpacing: "0.12em",
-            textTransform: "uppercase",
-            marginBottom: "var(--space-4)",
-          }}
-        >
-          Hizli Erisim
-        </h2>
+      <div style={{ marginBottom: "var(--space-8)" }}>
+        <h2 style={ST.sectionTitle}>Hizli Erisim</h2>
         <div
           style={{
             display: "grid",
@@ -89,9 +194,41 @@ export function DashboardPage() {
           <QuickLink to="/urunler/yeni" icon={Package} label="Yeni Urun Ekle" />
           <QuickLink to="/kategoriler" icon={Tag} label="Kategoriler" />
           <QuickLink to="/filtreler" icon={SlidersHorizontal} label="Filtreler" />
+          <QuickLink to="/tasarim" icon={Palette} label="Tasarim" />
           <QuickLink to="/yayinla" icon={Send} label="Vitrin Yayinla" />
         </div>
       </div>
+
+      {/* Son işlemler (audit_log) */}
+      {activity.length > 0 && (
+        <div>
+          <h2 style={ST.sectionTitle}>Son Islemler</h2>
+          <div style={{ border: "1px solid var(--color-sand)" }}>
+            {activity.map((a, i) => (
+              <div
+                key={a.id}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "var(--space-3)",
+                  padding: "var(--space-2) var(--space-4)",
+                  borderTop: i === 0 ? "none" : "1px solid var(--color-linen)",
+                  backgroundColor: "white",
+                  fontSize: "12px",
+                }}
+              >
+                <History size={12} style={{ color: "var(--color-taupe)", flexShrink: 0 }} />
+                <span style={{ flex: 1, color: "var(--color-charcoal)" }}>
+                  {TABLE_LABEL[a.table_name] ?? a.table_name} {ACTION_LABEL[a.action] ?? a.action}
+                </span>
+                <span style={{ color: "var(--color-taupe)", fontSize: "11px" }}>
+                  {new Date(a.created_at).toLocaleString("tr-TR")}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

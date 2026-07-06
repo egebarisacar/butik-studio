@@ -9,6 +9,7 @@ import {
   Send,
   LogOut,
   LayoutDashboard,
+  Store,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -19,11 +20,17 @@ const NAV_ITEMS = [
   { to: "/filtreler", label: "Filtreler", icon: SlidersHorizontal },
   { to: "/siralama", label: "Siralama", icon: ArrowUpDown },
   { to: "/icerik", label: "Icerik", icon: FileText },
-  { to: "/tema", label: "Tasarim", icon: Palette },
+  { to: "/ayarlar", label: "Magaza", icon: Store },
+  { to: "/tasarim", label: "Tasarim", icon: Palette },
   { to: "/yayinla", label: "Yayinla", icon: Send },
 ];
 
-export function Nav() {
+interface NavProps {
+  // Mobil çekmecede bağlantı tıklanınca çekmeceyi kapatmak için
+  onNavigate?: () => void;
+}
+
+export function Nav({ onNavigate }: NavProps) {
   const navigate = useNavigate();
 
   async function handleSignOut() {
@@ -82,6 +89,7 @@ export function Nav() {
             key={to}
             to={to}
             end={end}
+            onClick={onNavigate}
             style={({ isActive }) => ({
               display: "flex",
               alignItems: "center",

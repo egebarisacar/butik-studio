@@ -8,7 +8,8 @@ import { CategoriesPage } from "@/pages/CategoriesPage";
 import { FiltersPage } from "@/pages/FiltersPage";
 import { SortOptionsPage } from "@/pages/SortOptionsPage";
 import { SiteContentPage } from "@/pages/SiteContentPage";
-import { ThemePage } from "@/pages/ThemePage";
+import { DesignPage } from "@/pages/DesignPage";
+import { StoreSettingsPage } from "@/pages/StoreSettingsPage";
 import { PublishPage } from "@/pages/PublishPage";
 
 export function App() {
@@ -25,7 +26,10 @@ export function App() {
             <Route path="filtreler" element={<FiltersPage />} />
             <Route path="siralama" element={<SortOptionsPage />} />
             <Route path="icerik" element={<SiteContentPage />} />
-            <Route path="tasarim" element={<ThemePage />} />
+            <Route path="ayarlar" element={<StoreSettingsPage />} />
+            {/* /tema eski rotasi Tasarim sayfasina yonlenir (ThemePage 10C.1 ile birlesti) */}
+            <Route path="tema" element={<Navigate to="/tasarim" replace />} />
+            <Route path="tasarim" element={<DesignPage />} />
             <Route path="yayinla" element={<PublishPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>

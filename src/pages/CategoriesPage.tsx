@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { slugify, SLUG_RE } from "@/lib/slug";
 import type { Category } from "@/types";
 
 export function CategoriesPage() {
@@ -42,12 +43,11 @@ export function CategoriesPage() {
       setError("Kategori adi zorunludur.");
       return;
     }
-    const s =
-      slug.trim() ||
-      nameTr
-        .toLowerCase()
-        .replace(/\s+/g, "-")
-        .replace(/[^a-z0-9-]/g, "");
+    const s = slug.trim() ? slugify(slug) : slugify(nameTr);
+    if (!s || !SLUG_RE.test(s)) {
+      setError("Gecerli bir slug uretilemedi (yalniz kucuk harf, rakam, tire).");
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -69,15 +69,23 @@ export function CategoriesPage() {
       setIsNew(false);
       setEditing(null);
       await load();
-    } catch {
-      setError("Kaydedilemedi.");
+    } catch (e) {
+      setError(
+        (e as { code?: string })?.code === "23505"
+          ? "Bu slug zaten kullaniliyor."
+          : "Kaydedilemedi.",
+      );
     }
     setSaving(false);
   }
 
   async function handleDelete(id: string) {
     if (!confirm("Bu kategoriyi silmek istediginizden emin misiniz?")) return;
-    await supabase.from("categories").delete().eq("id", id);
+    const { error: delErr } = await supabase.from("categories").delete().eq("id", id);
+    if (delErr) {
+      setError("Silinemedi.");
+      return;
+    }
     await load();
   }
 

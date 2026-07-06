@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { slugify, SLUG_UNDERSCORE_RE } from "@/lib/slug";
 import type { SortOption } from "@/types";
 
 export function SortOptionsPage() {
@@ -51,44 +52,49 @@ export function SortOptionsPage() {
       setError("Etiket zorunludur.");
       return;
     }
-    const s =
-      form.slug.trim() ||
-      form.label
-        .toLowerCase()
-        .replace(/\s+/g, "_")
-        .replace(/[^a-z0-9_]/g, "");
+    const s = form.slug.trim() ? slugify(form.slug, "_") : slugify(form.label, "_");
+    if (!s || !SLUG_UNDERSCORE_RE.test(s)) {
+      setError("Gecerli bir slug uretilemedi (yalniz kucuk harf, rakam, alt cizgi).");
+      return;
+    }
     setSaving(true);
     setError(null);
-    try {
-      const payload = {
-        slug: s,
-        field: form.field,
-        direction: form.direction,
-        is_default: form.is_default,
-      };
-      if (isNew) {
-        const max = Math.max(0, ...options.map((o) => o.sort_order));
-        await supabase
-          .from("sort_options")
-          .insert({ ...payload, label: { tr: form.label }, sort_order: max + 1 });
-      } else if (editing) {
-        await supabase
-          .from("sort_options")
-          .update({ ...payload, label: { ...(editing.label as object), tr: form.label } })
-          .eq("id", editing.id);
-      }
+    const payload = {
+      slug: s,
+      field: form.field,
+      direction: form.direction,
+      is_default: form.is_default,
+    };
+    // Supabase istemcisi throw etmez — error alanı kontrol edilir
+    let dbError = null;
+    if (isNew) {
+      const max = Math.max(0, ...options.map((o) => o.sort_order));
+      ({ error: dbError } = await supabase
+        .from("sort_options")
+        .insert({ ...payload, label: { tr: form.label }, sort_order: max + 1 }));
+    } else if (editing) {
+      ({ error: dbError } = await supabase
+        .from("sort_options")
+        .update({ ...payload, label: { ...(editing.label as object), tr: form.label } })
+        .eq("id", editing.id));
+    }
+    if (dbError) {
+      setError(dbError.code === "23505" ? "Bu slug zaten kullaniliyor." : "Kaydedilemedi.");
+    } else {
       setIsNew(false);
       setEditing(null);
       await load();
-    } catch {
-      setError("Kaydedilemedi.");
     }
     setSaving(false);
   }
 
   async function handleDelete(id: string) {
     if (!confirm("Bu siralama secenegini silmek istediginizden emin misiniz?")) return;
-    await supabase.from("sort_options").delete().eq("id", id);
+    const { error: delErr } = await supabase.from("sort_options").delete().eq("id", id);
+    if (delErr) {
+      setError("Silinemedi.");
+      return;
+    }
     await load();
   }
 
