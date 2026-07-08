@@ -4,6 +4,11 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
+  define: {
+    __APP_BUILD__: JSON.stringify(
+      `${new Date().toISOString().slice(0, 10)} ${(process.env.VERCEL_GIT_COMMIT_SHA || "").slice(0, 7) || "local"}`,
+    ),
+  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
@@ -12,7 +17,7 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: "autoUpdate",
+      registerType: "prompt",
       includeAssets: ["icon-192.png", "icon-512.png"],
       manifest: {
         name: "Manavgat Butik Studio",

@@ -9,7 +9,7 @@ import type { Product, ProductStatus, Gender, Category, Filter } from "@/types";
 
 const LOCALES = ["tr", "en", "de", "ru", "uk"] as const;
 const LOCALE_LABEL: Record<string, string> = {
-  tr: "Turkce",
+  tr: "Türkçe",
   en: "English",
   de: "Deutsch",
   ru: "Русский",
@@ -29,15 +29,15 @@ const LocaleContentSchema = z
 
 // 9A.2 allow-list: yalnız bu alanlar yazılabilir
 const ProductSchema = z.object({
-  name: LocaleContentSchema.extend({ tr: z.string().min(1, "Urun adi zorunludur").max(200) }),
+  name: LocaleContentSchema.extend({ tr: z.string().min(1, "Ürün adı zorunludur").max(200) }),
   description: LocaleContentSchema.partial(),
-  price: z.number({ invalid_type_error: "Gecerli bir fiyat girin." }).min(0),
-  stock_quantity: z.number({ invalid_type_error: "Gecerli bir stok girin." }).int().min(0),
+  price: z.number({ invalid_type_error: "Geçerli bir fiyat girin." }).min(0),
+  stock_quantity: z.number({ invalid_type_error: "Geçerli bir stok girin." }).int().min(0),
   status: z.enum(["draft", "active", "archived"]),
   gender: z.enum(["kadin", "erkek", "unisex"]),
   category_id: z.string().nullable(),
   images: z.array(z.string()).max(5),
-  // Migration 0018: ana sayfa "One Cikanlar" seridi (uygulanmadan kayit hata verir)
+  // Migration 0018: ana sayfa "Öne Çıkanlar" şeridi (uygulanmadan kayıt hata verir)
   is_featured: z.boolean(),
 });
 
@@ -162,15 +162,15 @@ export function ProductFormPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!ALLOWED_MIME.includes(file.type)) {
-      setError("Yalnizca JPG, PNG veya WebP dosyasi yuklenebilir.");
+      setError("Yalnızca JPG, PNG veya WebP dosyası yüklenebilir.");
       return;
     }
     if (file.size > MAX_BYTES) {
-      setError("Dosya boyutu 5 MB'yi gecemez.");
+      setError("Dosya boyutu 5 MB'yi geçemez.");
       return;
     }
     if (images.length >= 5) {
-      setError("En fazla 5 gorsel yuklenebilir.");
+      setError("En fazla 5 görsel yüklenebilir.");
       return;
     }
     setError(null);
@@ -185,7 +185,7 @@ export function ProductFormPage() {
       const { data: urlData } = supabase.storage.from("product-images").getPublicUrl(fileName);
       setImages((prev) => [...prev, urlData.publicUrl]);
     } catch (err) {
-      setError("Gorsel yuklenemedi. Tekrar deneyin.");
+      setError("Görsel yüklenemedi. Tekrar deneyin.");
       console.error(err);
     } finally {
       setUploading(false);
@@ -225,7 +225,7 @@ export function ProductFormPage() {
       is_featured: featured,
     });
     if (!parsed.success) {
-      setError(parsed.error.errors[0]?.message ?? "Gecersiz veri.");
+      setError(parsed.error.errors[0]?.message ?? "Geçersiz veri.");
       return;
     }
 
@@ -283,11 +283,11 @@ export function ProductFormPage() {
           padding: 0,
         }}
       >
-        <ArrowLeft size={13} /> Urunler
+        <ArrowLeft size={13} /> Ürünler
       </button>
 
       <h1 style={{ ...S.pageTitle, marginBottom: "var(--space-8)" }}>
-        {isNew ? "Yeni Urun" : "Urunu Duzenle"}
+        {isNew ? "Yeni Ürün" : "Ürünü Düzenle"}
       </h1>
 
       <form onSubmit={(e) => void handleSave(e)}>
@@ -339,7 +339,7 @@ export function ProductFormPage() {
 
           {/* Açıklama */}
           <div>
-            <label style={S.label}>Aciklama</label>
+            <label style={S.label}>Açıklama</label>
             <textarea
               style={{ ...S.input, minHeight: "80px", resize: "vertical" }}
               value={description[activeLocale] ?? ""}
@@ -382,8 +382,8 @@ export function ProductFormPage() {
                 onChange={(e) => setStatus(e.target.value as ProductStatus)}
               >
                 <option value="draft">Taslak</option>
-                <option value="active">Yayinda</option>
-                <option value="archived">Arsivde</option>
+                <option value="active">Yayında</option>
+                <option value="archived">Arşivde</option>
               </select>
             </div>
             <div>
@@ -393,14 +393,14 @@ export function ProductFormPage() {
                 value={gender}
                 onChange={(e) => setGender(e.target.value as Gender)}
               >
-                <option value="kadin">Kadin</option>
+                <option value="kadin">Kadın</option>
                 <option value="erkek">Erkek</option>
                 <option value="unisex">Unisex</option>
               </select>
             </div>
           </div>
 
-          {/* One cikan */}
+          {/* Öne çıkan */}
           <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
             <input
               type="checkbox"
@@ -413,7 +413,7 @@ export function ProductFormPage() {
               htmlFor="featured"
               style={{ fontSize: "13px", color: "var(--color-charcoal)", cursor: "pointer" }}
             >
-              One cikan urun (ana sayfada "One Cikanlar" seridinde goster — en yeni 4)
+              Öne çıkan ürün (ana sayfada "Öne Çıkanlar" şeridinde göster — en yeni 4)
             </label>
           </div>
 
@@ -425,7 +425,7 @@ export function ProductFormPage() {
               value={categoryId ?? ""}
               onChange={(e) => setCategoryId(e.target.value || null)}
             >
-              <option value="">Kategori secin</option>
+              <option value="">Kategori seçin</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {(c.name as Record<string, string>)?.tr ?? c.slug}
@@ -434,10 +434,10 @@ export function ProductFormPage() {
             </select>
           </div>
 
-          {/* Filtre secenekleri (renk, beden...) — vitrindeki filtrelerle eslesir */}
+          {/* Filtre seçenekleri (renk, beden...) — vitrindeki filtrelerle eşleşir */}
           {filters.length > 0 && (
             <div>
-              <label style={S.label}>Filtre Secenekleri</label>
+              <label style={S.label}>Filtre Seçenekleri</label>
               <div
                 style={{
                   border: "1px solid var(--color-sand)",
@@ -491,7 +491,7 @@ export function ProductFormPage() {
                         );
                       })}
                       {(f.filter_options ?? []).length === 0 && (
-                        <span style={S.mutedText}>Bu filtrede secenek yok.</span>
+                        <span style={S.mutedText}>Bu filtrede seçenek yok.</span>
                       )}
                     </div>
                   </div>
@@ -502,7 +502,7 @@ export function ProductFormPage() {
 
           {/* Görseller */}
           <div>
-            <label style={S.label}>Gorseller (maks. 5 — ilk gorsel kapak)</label>
+            <label style={S.label}>Görseller (maks. 5 — ilk görsel kapak)</label>
             <div
               style={{
                 display: "flex",
@@ -538,7 +538,7 @@ export function ProductFormPage() {
                   <button
                     type="button"
                     onClick={() => setImages(images.filter((_, j) => j !== i))}
-                    aria-label="Gorseli kaldir"
+                    aria-label="Görseli kaldır"
                     style={{
                       position: "absolute",
                       top: 2,
@@ -567,7 +567,7 @@ export function ProductFormPage() {
                       type="button"
                       onClick={() => moveImage(i, -1)}
                       disabled={i === 0}
-                      aria-label="One tasi"
+                      aria-label="Öne taşı"
                       style={{
                         background: "rgba(18,17,16,0.7)",
                         border: "none",
@@ -584,7 +584,7 @@ export function ProductFormPage() {
                       type="button"
                       onClick={() => moveImage(i, 1)}
                       disabled={i === images.length - 1}
-                      aria-label="Geriye tasi"
+                      aria-label="Geriye taşı"
                       style={{
                         background: "rgba(18,17,16,0.7)",
                         border: "none",
@@ -633,7 +633,7 @@ export function ProductFormPage() {
               style={{ display: "none" }}
             />
             <p style={{ fontSize: "11px", color: "var(--color-taupe)" }}>
-              JPG, PNG veya WebP, maks. 5 MB. SVG kabul edilmez. Ok butonlariyla siralayin.
+              JPG, PNG veya WebP, maks. 5 MB. SVG kabul edilmez. Ok butonlarıyla sıralayın.
             </p>
           </div>
 
@@ -656,7 +656,7 @@ export function ProductFormPage() {
               onClick={() => navigate("/urunler")}
               style={{ ...S.btnOutline, letterSpacing: "0.1em", textTransform: "uppercase" }}
             >
-              Iptal
+              İptal
             </button>
           </div>
         </div>

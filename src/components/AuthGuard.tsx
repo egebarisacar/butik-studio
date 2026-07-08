@@ -25,7 +25,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
           textTransform: "uppercase",
         }}
       >
-        Yukleniyor
+        Yükleniyor
       </div>
     );
   }
@@ -56,11 +56,11 @@ export function AuthGuard({ children }: AuthGuardProps) {
             color: "var(--color-ink)",
           }}
         >
-          Erisim Reddedildi
+          Erişim Reddedildi
         </h2>
         <p style={{ color: "var(--color-taupe)", maxWidth: "320px", fontSize: "13px" }}>
-          Bu uygulama yalnizca yetkili editorler icindir. Hesabinizin yetkilendirilmesi icin
-          yoneticinizle iletisime gecin.
+          Bu uygulama yalnızca yetkili editörler içindir. Hesabınızın yetkilendirilmesi için
+          yöneticinizle iletişime geçin.
         </p>
         <button
           onClick={() => void supabase.auth.signOut()}
@@ -76,7 +76,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
             color: "var(--color-charcoal)",
           }}
         >
-          Cikis Yap
+          Çıkış Yap
         </button>
       </div>
     );

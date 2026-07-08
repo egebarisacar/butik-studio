@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthGuard } from "@/components/AuthGuard";
 import { Layout } from "@/components/Layout";
+import { ReloadPrompt } from "@/components/ReloadPrompt";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { ProductsPage } from "@/pages/ProductsPage";
 import { ProductFormPage } from "@/pages/ProductFormPage";
@@ -28,7 +29,7 @@ export function App() {
             <Route path="siralama" element={<SortOptionsPage />} />
             <Route path="icerik" element={<SiteContentPage />} />
             <Route path="ayarlar" element={<StoreSettingsPage />} />
-            {/* /tema eski rotasi Tasarim sayfasina yonlenir (ThemePage 10C.1 ile birlesti) */}
+            {/* /tema eski rotası Tasarım sayfasına yönlenir (ThemePage 10C.1 ile birleşti) */}
             <Route path="tema" element={<Navigate to="/tasarim" replace />} />
             <Route path="tasarim" element={<DesignPage />} />
             <Route path="yayinla" element={<PublishPage />} />
@@ -37,6 +38,7 @@ export function App() {
           </Route>
         </Routes>
       </AuthGuard>
+      <ReloadPrompt />
     </BrowserRouter>
   );
 }

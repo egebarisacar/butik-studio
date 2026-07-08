@@ -3,19 +3,19 @@ import { z } from "zod";
 import { supabase } from "@/lib/supabase";
 import type { StoreSettings } from "@/types";
 
-// Telefon: +, rakam, bosluk, parantez, tire — 7-25 karakter
+// Telefon: +, rakam, boşluk, parantez, tire — 7-25 karakter
 const PHONE_RE = /^\+?[0-9\s()-]{7,25}$/;
 
 const SettingsSchema = z.object({
-  phone: z.string().regex(PHONE_RE, "Gecersiz telefon numarasi").optional().or(z.literal("")),
+  phone: z.string().regex(PHONE_RE, "Geçersiz telefon numarası").optional().or(z.literal("")),
   whatsapp_number: z
     .string()
-    .regex(PHONE_RE, "Gecersiz WhatsApp numarasi")
+    .regex(PHONE_RE, "Geçersiz WhatsApp numarası")
     .optional()
     .or(z.literal("")),
   address: z.string().max(300).optional().or(z.literal("")),
-  instagram_url: z.string().url("Gecersiz URL").optional().or(z.literal("")),
-  shopier_store_url: z.string().url("Gecersiz URL").optional().or(z.literal("")),
+  instagram_url: z.string().url("Geçersiz URL").optional().or(z.literal("")),
+  shopier_store_url: z.string().url("Geçersiz URL").optional().or(z.literal("")),
 });
 
 const S = {
@@ -74,7 +74,7 @@ export function StoreSettingsPage() {
       shopier_store_url: shopierUrl || undefined,
     });
     if (!result.success) {
-      setError(result.error.errors[0]?.message ?? "Gecersiz deger.");
+      setError(result.error.errors[0]?.message ?? "Geçersiz değer.");
       return;
     }
     setSaving(true);
@@ -101,12 +101,12 @@ export function StoreSettingsPage() {
 
   const fields = [
     { label: "Telefon", value: phone, set: setPhone, placeholder: "+90 551 276 02 07" },
-    { label: "WhatsApp Numarasi", value: whatsapp, set: setWhatsapp, placeholder: "+905512760207" },
+    { label: "WhatsApp Numarası", value: whatsapp, set: setWhatsapp, placeholder: "+905512760207" },
     {
       label: "Adres",
       value: address,
       set: setAddress,
-      placeholder: "Kumkoy Mah., Manavgat, Antalya",
+      placeholder: "Kumköy Mah., Manavgat, Antalya",
     },
     {
       label: "Instagram URL",
@@ -115,7 +115,7 @@ export function StoreSettingsPage() {
       placeholder: "https://instagram.com/...",
     },
     {
-      label: "Shopier Magaza URL",
+      label: "Shopier Mağaza URL",
       value: shopierUrl,
       set: setShopierUrl,
       placeholder: "https://www.shopier.com/...",
@@ -133,10 +133,10 @@ export function StoreSettingsPage() {
             marginBottom: "var(--space-2)",
           }}
         >
-          Magaza Ayarlari
+          Mağaza Ayarları
         </h1>
         <p style={{ fontSize: "12px", color: "var(--color-taupe)" }}>
-          Iletisim bilgileri ve baglantilar. Degisiklikler vitrin rebuild ile guncellenir.
+          İletişim bilgileri ve bağlantılar. Değişiklikler vitrin rebuild ile güncellenir.
         </p>
       </div>
 
@@ -192,7 +192,7 @@ export function StoreSettingsPage() {
         </button>
         {saved && (
           <span style={{ fontSize: "12px", color: "var(--color-clay)" }}>
-            Kaydedildi. Yayinla ile vitrini guncelle.
+            Kaydedildi. Yayınla ile vitrini güncelle.
           </span>
         )}
       </div>

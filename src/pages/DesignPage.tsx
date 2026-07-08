@@ -48,11 +48,11 @@ const COLOR_ROLE_OPTIONS: ColorRole[] = [
 ];
 
 const SECTION_LABELS: Record<SectionKey, string> = {
-  hero: "Hero (tam genislik banner)",
-  category_tiles: "Kategori Kutulari",
-  collection: "Koleksiyon (urunler)",
+  hero: "Hero (tam genişlik banner)",
+  category_tiles: "Kategori Kutuları",
+  collection: "Koleksiyon (ürünler)",
   editorial: "Editoryal Bant",
-  about_teaser: "Hakkimizda Ozet",
+  about_teaser: "Hakkımızda Özet",
   map: "Harita",
   footer_cta: "Alt CTA",
 };
@@ -69,11 +69,11 @@ const SECTION_VARIANTS: Record<SectionKey, string[]> = {
 
 const SITE_IMAGE_LABELS: Record<SiteImageKey, string> = {
   hero: "Hero arka plan",
-  tile_1: "Kategori 1 gorseli",
-  tile_2: "Kategori 2 gorseli",
-  tile_3: "Kategori 3 gorseli",
-  editorial: "Editoryal gorsel",
-  about: "Hakkimizda gorseli",
+  tile_1: "Kategori 1 görseli",
+  tile_2: "Kategori 2 görseli",
+  tile_3: "Kategori 3 görseli",
+  editorial: "Editoryal görsel",
+  about: "Hakkımızda görseli",
 };
 
 const SITE_IMAGE_KEYS: SiteImageKey[] = [
@@ -398,13 +398,13 @@ export function DesignPage() {
     setError(null);
     for (const [, val] of Object.entries(colors)) {
       if (!/^#[0-9a-fA-F]{6}$/.test(val)) {
-        setError("Gecersiz renk degeri. Tum renkler #rrggbb formatinda olmalidir.");
+        setError("Geçersiz renk değeri. Tüm renkler #rrggbb formatında olmalıdır.");
         return;
       }
     }
     const typoResult = TypographySchema.safeParse(typo);
     if (!typoResult.success) {
-      setError("Gecersiz tipografi degeri.");
+      setError("Geçersiz tipografi değeri.");
       return;
     }
 
@@ -442,7 +442,7 @@ export function DesignPage() {
       setTimeout(() => setSaved(false), 2500);
     } catch {
       setError(
-        "Kaydedilemedi. Tekrar deneyin. (Not: migration 0018 uygulanmadiysa yeni tasarim alanlari kaydedilemez.)",
+        "Kaydedilemedi. Tekrar deneyin. (Not: migration 0018 uygulanmadıysa yeni tasarım alanları kaydedilemez.)",
       );
     }
     setSaving(false);
@@ -451,11 +451,11 @@ export function DesignPage() {
   // ── Site image upload ─────────────────────────────────────────────────────────
   async function handleImageUpload(imgKey: SiteImageKey, file: File) {
     if (!ALLOWED_MIME.includes(file.type)) {
-      setError("Yalniz JPG/PNG/WebP yuklenebilir.");
+      setError("Yalnız JPG/PNG/WebP yüklenebilir.");
       return;
     }
     if (file.size > MAX_BYTES) {
-      setError("Gorsel 5 MB'yi asamaz.");
+      setError("Görsel 5 MB'yi aşamaz.");
       return;
     }
     setError(null);
@@ -472,7 +472,7 @@ export function DesignPage() {
         .from("site_images")
         .upsert({ key: imgKey, path }, { onConflict: "key" });
       if (dbErr) throw dbErr;
-      // Eski dosyayi temizle (best-effort) — storage'da yetim dosya birikmesin
+      // Eski dosyayı temizle (best-effort) — storage'da yetim dosya birikmesin
       const oldPath = siteImages[imgKey]?.path;
       if (oldPath && oldPath !== path) {
         await supabase.storage
@@ -484,16 +484,16 @@ export function DesignPage() {
       if (u?.publicUrl)
         setSiteImages((prev) => ({ ...prev, [imgKey]: { url: u.publicUrl, path } }));
     } catch {
-      setError("Gorsel yuklenemedi.");
+      setError("Görsel yüklenemedi.");
     }
     setUploading(null);
   }
 
-  // ── Site image kaldır (varsayilana don) ──────────────────────────────────────
+  // ── Site image kaldır (varsayılana dön) ──────────────────────────────────────
   async function handleImageRemove(imgKey: SiteImageKey) {
     const current = siteImages[imgKey];
     if (!current) return;
-    if (!confirm("Bu gorseli kaldirmak istediginizden emin misiniz? Vitrin varsayilana doner."))
+    if (!confirm("Bu görseli kaldırmak istediğinizden emin misiniz? Vitrin varsayılana döner."))
       return;
     setError(null);
     try {
@@ -511,14 +511,14 @@ export function DesignPage() {
         return next;
       });
     } catch {
-      setError("Gorsel kaldirilamadi.");
+      setError("Görsel kaldırılamadı.");
     }
   }
 
   // ── Preset kaydet ──────────────────────────────────────────────────────────────
   async function handleSavePreset() {
     if (!presetName.trim()) {
-      setError("Preset adi gerekli.");
+      setError("Preset adı gerekli.");
       return;
     }
     const { data, error: pErr } = await supabase
@@ -548,7 +548,7 @@ export function DesignPage() {
 
   // ── Preset uygula ──────────────────────────────────────────────────────────────
   function applyPreset(p: ThemePreset) {
-    if (!confirm(`"${p.name}" presetini uygulamak istediginizden emin misiniz?`)) return;
+    if (!confirm(`"${p.name}" presetini uygulamak istediğinizden emin misiniz?`)) return;
     if (p.theme.colors) setColors({ ...DEFAULT_COLORS, ...p.theme.colors });
     if (p.theme.fonts) setFonts((f) => ({ ...f, ...p.theme.fonts }));
     if (p.theme.typography) setTypo((t) => ({ ...t, ...p.theme.typography }));
@@ -576,10 +576,10 @@ export function DesignPage() {
 
   // ── Geri-al (audit_log) ───────────────────────────────────────────────────────
   async function handleRollback(row: { id: number; table_name: string; old_data: unknown }) {
-    if (!confirm("Bu eski tasarim durumuna donmek istediginizden emin misiniz?")) return;
+    if (!confirm("Bu eski tasarım durumuna dönmek istediğinizden emin misiniz?")) return;
     const old = row.old_data as Record<string, unknown> | null;
     if (!old) {
-      setError("Geri alinacak veri yok.");
+      setError("Geri alınacak veri yok.");
       return;
     }
     if (row.table_name === "theme_tokens") {
@@ -595,7 +595,7 @@ export function DesignPage() {
         { onConflict: "id" },
       );
       if (e) {
-        setError("Geri alinamadi.");
+        setError("Geri alınamadı.");
         return;
       }
       if (old.colors) setColors({ ...DEFAULT_COLORS, ...(old.colors as Record<string, string>) });
@@ -618,7 +618,7 @@ export function DesignPage() {
         { onConflict: "id" },
       );
       if (e) {
-        setError("Geri alinamadi.");
+        setError("Geri alınamadı.");
         return;
       }
       if (Array.isArray(oldLayout.sections)) setSections(oldLayout.sections);
@@ -629,10 +629,10 @@ export function DesignPage() {
       setHeroHeight(oldLayout.hero_height ?? "standard");
       setCardRatio(oldLayout.card_ratio ?? "portrait");
     } else if (row.table_name === "site_images") {
-      // site_images geri-al: eski path'i key'e geri yaz (dosya silinmisse gorsel bos gorunur)
+      // site_images geri-al: eski path'i key'e geri yaz (dosya silinmişse görsel boş görünür)
       const key = old.key as SiteImageKey | undefined;
       if (!key) {
-        setError("Geri alinacak gorsel kaydi eksik.");
+        setError("Geri alınacak görsel kaydı eksik.");
         return;
       }
       const path = (old.path as string | null) ?? null;
@@ -640,7 +640,7 @@ export function DesignPage() {
         .from("site_images")
         .upsert({ key, path }, { onConflict: "key" });
       if (e) {
-        setError("Geri alinamadi.");
+        setError("Geri alınamadı.");
         return;
       }
       if (path) {
@@ -654,11 +654,11 @@ export function DesignPage() {
         });
       }
     } else {
-      setError("Bu kayit turu icin geri-al desteklenmiyor.");
+      setError("Bu kayıt türü için geri-al desteklenmiyor.");
       return;
     }
     setError(null);
-    alert("Geri alindi. Vitrin rebuild ile guncellenecek.");
+    alert("Geri alındı. Vitrin rebuild ile güncellenecek.");
   }
 
   // ── Section helpers ───────────────────────────────────────────────────────────
@@ -697,8 +697,8 @@ export function DesignPage() {
   const TABS: { id: Tab; label: string }[] = [
     { id: "colors", label: "Renkler" },
     { id: "typography", label: "Tipografi" },
-    { id: "layout", label: "Duzen" },
-    { id: "images", label: "Gorseller" },
+    { id: "layout", label: "Düzen" },
+    { id: "images", label: "Görseller" },
     { id: "presets", label: "Presetler" },
     { id: "rollback", label: "Geri Al" },
   ];
@@ -714,10 +714,10 @@ export function DesignPage() {
             marginBottom: "var(--space-1)",
           }}
         >
-          Tasarim
+          Tasarım
         </h1>
         <p style={{ fontSize: "12px", color: "var(--color-taupe)" }}>
-          Renk, tipografi, duzen, gorsel — whitelist token sınırları icinde. Serbest CSS/HTML
+          Renk, tipografi, düzen, görsel — whitelist token sınırları içinde. Serbest CSS/HTML
           girilmez.
         </p>
       </div>
@@ -792,7 +792,7 @@ export function DesignPage() {
                       >
                         <TriangleAlert size={12} />
                         <span>
-                          Bu renk ink ile dusuk kontrast (WCAG AA: {contrastWithInk?.toFixed(1)}:1)
+                          Bu renk ink ile düşük kontrast (WCAG AA: {contrastWithInk?.toFixed(1)}:1)
                         </span>
                       </div>
                     )}
@@ -801,7 +801,7 @@ export function DesignPage() {
                     type="color"
                     value={/^#[0-9a-fA-F]{6}$/.test(val) ? val : "#000000"}
                     onChange={(e) => setColors((c) => ({ ...c, [key]: e.target.value }))}
-                    title="Renk sec"
+                    title="Renk seç"
                     style={{
                       width: 32,
                       height: 32,
@@ -819,7 +819,7 @@ export function DesignPage() {
           <h2 style={S.sectionTitle}>Fontlar</h2>
           <div style={{ display: "grid", gap: "var(--space-5)", marginBottom: "var(--space-8)" }}>
             {[
-              { key: "display", label: "Baslik Fontu", opts: FONT_DISPLAY_OPTIONS },
+              { key: "display", label: "Başlık Fontu", opts: FONT_DISPLAY_OPTIONS },
               { key: "sans", label: "Metin Fontu", opts: FONT_SANS_OPTIONS },
             ].map(({ key, label, opts }) => (
               <div key={key}>
@@ -859,7 +859,7 @@ export function DesignPage() {
           <h2 style={S.sectionTitle}>Tipografi</h2>
           <div style={{ display: "grid", gap: "var(--space-5)", marginBottom: "var(--space-8)" }}>
             <div>
-              <label style={S.label}>Baslik Olcegi</label>
+              <label style={S.label}>Başlık Ölçeği</label>
               <select
                 value={typo.heading_scale ?? "md"}
                 onChange={(e) =>
@@ -875,7 +875,7 @@ export function DesignPage() {
               </select>
             </div>
             <div>
-              <label style={S.label}>Harf Araligi</label>
+              <label style={S.label}>Harf Aralığı</label>
               <select
                 value={typo.tracking ?? "wide"}
                 onChange={(e) =>
@@ -925,15 +925,15 @@ export function DesignPage() {
                 htmlFor="upper"
                 style={{ fontSize: "13px", color: "var(--color-charcoal)", cursor: "pointer" }}
               >
-                Etiketleri buyuk harf yaz
+                Etiketleri büyük harf yaz
               </label>
             </div>
           </div>
 
-          <h2 style={S.sectionTitle}>Yogunluk</h2>
+          <h2 style={S.sectionTitle}>Yoğunluk</h2>
           <div style={{ display: "grid", gap: "var(--space-5)", marginBottom: "var(--space-8)" }}>
             <div>
-              <label style={S.label}>Bosluk (density)</label>
+              <label style={S.label}>Boşluk (density)</label>
               <select
                 value={density}
                 onChange={(e) => setDensity(e.target.value as LayoutConfig["density"])}
@@ -947,7 +947,7 @@ export function DesignPage() {
               </select>
             </div>
             <div>
-              <label style={S.label}>Grid Sutun Sayisi</label>
+              <label style={S.label}>Grid Sütun Sayısı</label>
               <select
                 value={gridCols}
                 onChange={(e) => setGridCols(Number(e.target.value) as 2 | 3 | 4)}
@@ -955,7 +955,7 @@ export function DesignPage() {
               >
                 {[2, 3, 4].map((v) => (
                   <option key={v} value={v}>
-                    {v} sutun
+                    {v} sütun
                   </option>
                 ))}
               </select>
@@ -975,7 +975,7 @@ export function DesignPage() {
               </select>
             </div>
             <div>
-              <label style={S.label}>Kart Gorsel Orani</label>
+              <label style={S.label}>Kart Görsel Oranı</label>
               <select
                 value={cardRatio}
                 onChange={(e) =>
@@ -983,13 +983,13 @@ export function DesignPage() {
                 }
                 style={S.select}
               >
-                <option value="portrait">Dikey 3:4 (varsayilan)</option>
+                <option value="portrait">Dikey 3:4 (varsayılan)</option>
                 <option value="square">Kare 1:1</option>
                 <option value="tall">Uzun 2:3</option>
               </select>
             </div>
             <div>
-              <label style={S.label}>Hero Yuksekligi</label>
+              <label style={S.label}>Hero Yüksekliği</label>
               <select
                 value={heroHeight}
                 onChange={(e) =>
@@ -997,8 +997,8 @@ export function DesignPage() {
                 }
                 style={S.select}
               >
-                <option value="standard">Standart (ekranin %80'i)</option>
-                <option value="tall">Uzun (ekranin %92'si)</option>
+                <option value="standard">Standart (ekranın %80'i)</option>
+                <option value="tall">Uzun (ekranın %92'si)</option>
                 <option value="full">Tam ekran</option>
               </select>
             </div>
@@ -1009,8 +1009,8 @@ export function DesignPage() {
                 onChange={(e) => setMotion(e.target.value as NonNullable<LayoutConfig["motion"]>)}
                 style={S.select}
               >
-                <option value="on">Acik (yumusak gecisler)</option>
-                <option value="off">Kapali (tamamen sade)</option>
+                <option value="on">Açık (yumuşak geçişler)</option>
+                <option value="off">Kapalı (tamamen sade)</option>
               </select>
             </div>
           </div>
@@ -1022,7 +1022,7 @@ export function DesignPage() {
       {/* ── DÜZEN ──────────────────────────────────────────────────────────────── */}
       {tab === "layout" && (
         <div>
-          <h2 style={S.sectionTitle}>Bolum Sirasi ve Gorunurlugu</h2>
+          <h2 style={S.sectionTitle}>Bölüm Sırası ve Görünürlüğü</h2>
           <p
             style={{
               fontSize: "12px",
@@ -1030,7 +1030,7 @@ export function DesignPage() {
               marginBottom: "var(--space-6)",
             }}
           >
-            Ok butonlarıyla siralayin. Goz ikonu ile gizleyin/gorun. Varyant ve renk rolu secin.
+            Ok butonlarıyla sıralayın. Göz ikonu ile gizleyin/gösterin. Varyant ve renk rolü seçin.
           </p>
           <div style={{ display: "grid", gap: "var(--space-4)", marginBottom: "var(--space-8)" }}>
             {sections.map((sec, i) => (
@@ -1102,7 +1102,7 @@ export function DesignPage() {
                       color: sec.visible ? "var(--color-clay)" : "var(--color-taupe)",
                       padding: 2,
                     }}
-                    title={sec.visible ? "Gizle" : "Goster"}
+                    title={sec.visible ? "Gizle" : "Göster"}
                   >
                     {sec.visible ? <Eye size={16} /> : <EyeOff size={16} />}
                   </button>
@@ -1159,7 +1159,7 @@ export function DesignPage() {
                   </div>
                   <div>
                     <label style={S.label}>
-                      On Plan
+                      Ön Plan
                       <span
                         aria-hidden
                         style={{
@@ -1186,7 +1186,7 @@ export function DesignPage() {
                     </select>
                   </div>
                 </div>
-                {/* Kontrast guard: secilen bg/fg cifti (10C.2) — yumusak uyari */}
+                {/* Kontrast guard: seçilen bg/fg çifti (10C.2) — yumuşak uyarı */}
                 {(() => {
                   const ratio = contrastRatio(
                     colors[sec.bg] ?? DEFAULT_COLORS[sec.bg],
@@ -1206,8 +1206,8 @@ export function DesignPage() {
                     >
                       <TriangleAlert size={12} />
                       <span>
-                        Dusuk kontrast: {sec.bg}/{sec.fg} = {ratio.toFixed(1)}:1 (WCAG AA icin en az
-                        4.5:1 onerilir)
+                        Düşük kontrast: {sec.bg}/{sec.fg} = {ratio.toFixed(1)}:1 (WCAG AA için en az
+                        4.5:1 önerilir)
                       </span>
                     </div>
                   );
@@ -1217,7 +1217,7 @@ export function DesignPage() {
           </div>
 
           {/* Önizleme */}
-          <h2 style={S.sectionTitle}>Duzen Onizlemesi</h2>
+          <h2 style={S.sectionTitle}>Düzen Önizlemesi</h2>
           <div
             style={{
               border: "1px solid var(--color-sand)",
@@ -1253,7 +1253,7 @@ export function DesignPage() {
       {/* ── GÖRSELLER ──────────────────────────────────────────────────────────── */}
       {tab === "images" && (
         <div>
-          <h2 style={S.sectionTitle}>Site Gorselleri</h2>
+          <h2 style={S.sectionTitle}>Site Görselleri</h2>
           <p
             style={{
               fontSize: "12px",
@@ -1261,7 +1261,7 @@ export function DesignPage() {
               marginBottom: "var(--space-6)",
             }}
           >
-            JPG/PNG/WebP — maks 5 MB. SVG kabul edilmez. Gorsel WebP'e donusturulur.
+            JPG/PNG/WebP — maks 5 MB. SVG kabul edilmez. Görsel WebP'e dönüştürülür.
           </p>
           {error && <div style={S.errorBox}>{error}</div>}
           <div style={{ display: "grid", gap: "var(--space-6)" }}>
@@ -1293,7 +1293,7 @@ export function DesignPage() {
                       }}
                     >
                       <span style={{ fontSize: "10px", color: "var(--color-taupe)" }}>
-                        Gorsel yok
+                        Görsel yok
                       </span>
                     </div>
                   )}
@@ -1322,7 +1322,7 @@ export function DesignPage() {
                       }}
                     >
                       <Upload size={13} />
-                      {uploading === imgKey ? "Yukleniyor..." : "Gorsel Yukle"}
+                      {uploading === imgKey ? "Yükleniyor..." : "Görsel Yükle"}
                     </button>
                     {siteImages[imgKey] && (
                       <button
@@ -1337,7 +1337,7 @@ export function DesignPage() {
                         }}
                       >
                         <Trash2 size={13} />
-                        Kaldir
+                        Kaldır
                       </button>
                     )}
                   </div>
@@ -1359,8 +1359,8 @@ export function DesignPage() {
               marginBottom: "var(--space-6)",
             }}
           >
-            Mevcut renk + tipografi + duzen ayarlarini bir preset olarak kaydedin. Mevsimsel
-            tasarimlar icin kullanin.
+            Mevcut renk + tipografi + düzen ayarlarını bir preset olarak kaydedin. Mevsimsel
+            tasarımlar için kullanın.
           </p>
           {error && <div style={S.errorBox}>{error}</div>}
 
@@ -1373,13 +1373,13 @@ export function DesignPage() {
             }}
           >
             <div style={{ flex: 1 }}>
-              <label style={S.label}>Preset Adi</label>
+              <label style={S.label}>Preset Adı</label>
               <input
                 type="text"
                 value={presetName}
                 maxLength={60}
                 onChange={(e) => setPresetName(e.target.value)}
-                placeholder="ornek: Yaz 2026, Klasik, Koyu..."
+                placeholder="örnek: Yaz 2026, Klasik, Koyu..."
                 style={S.input}
               />
             </div>
@@ -1390,7 +1390,7 @@ export function DesignPage() {
 
           {presets.length === 0 && (
             <p style={{ fontSize: "12px", color: "var(--color-taupe)" }}>
-              Henuz kayitli preset yok.
+              Henüz kayıtlı preset yok.
             </p>
           )}
           <div style={{ display: "grid", gap: "var(--space-3)" }}>
@@ -1433,7 +1433,7 @@ export function DesignPage() {
       {/* ── GERİ-AL ─────────────────────────────────────────────────────────────── */}
       {tab === "rollback" && (
         <div>
-          <h2 style={S.sectionTitle}>Gecmis Tasarim Degisiklikleri</h2>
+          <h2 style={S.sectionTitle}>Geçmiş Tasarım Değişiklikleri</h2>
           <p
             style={{
               fontSize: "12px",
@@ -1441,12 +1441,12 @@ export function DesignPage() {
               marginBottom: "var(--space-6)",
             }}
           >
-            Son 20 degisiklik listelenir. "Geri Al" ile o anki tasarim durumuna donebilirsiniz.
+            Son 20 değişiklik listelenir. "Geri Al" ile o anki tasarım durumuna dönebilirsiniz.
           </p>
           {error && <div style={S.errorBox}>{error}</div>}
           {auditRows.length === 0 && (
             <p style={{ fontSize: "12px", color: "var(--color-taupe)" }}>
-              Henuz kayitli degisiklik yok.
+              Henüz kayıtlı değişiklik yok.
             </p>
           )}
           <div style={{ display: "grid", gap: "var(--space-3)" }}>
@@ -1534,12 +1534,12 @@ function SaveBar({
         </button>
         {saved && (
           <span style={{ fontSize: "12px", color: "var(--color-clay)" }}>
-            Kaydedildi. Yayinla ile vitrini guncelle.
+            Kaydedildi. Yayınla ile vitrini güncelle.
           </span>
         )}
         {!saved && dirty && (
           <span style={{ fontSize: "12px", color: "var(--color-taupe)" }}>
-            Kaydedilmemis degisiklikler var.
+            Kaydedilmemiş değişiklikler var.
           </span>
         )}
       </div>

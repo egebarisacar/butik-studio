@@ -27,7 +27,7 @@ export function PublishPage() {
     try {
       const { data, error } = await supabase.functions.invoke("trigger-rebuild");
       if (error) {
-        let msg = "Hata olustu.";
+        let msg = "Hata oluştu.";
         try {
           const ctx = (error as { context?: Response }).context;
           if (ctx) {
@@ -46,7 +46,7 @@ export function PublishPage() {
         void loadLastTrigger();
       }
     } catch {
-      setResult({ ok: false, message: "Ag hatasi. Tekrar deneyin." });
+      setResult({ ok: false, message: "Ağ hatası. Tekrar deneyin." });
     }
     setTriggering(false);
   }
@@ -61,7 +61,7 @@ export function PublishPage() {
           marginBottom: "var(--space-4)",
         }}
       >
-        Yayinla
+        Yayınla
       </h1>
       <p
         style={{
@@ -71,8 +71,8 @@ export function PublishPage() {
           lineHeight: 1.7,
         }}
       >
-        Bu buton, GitHub Actions uzerinden vitrin sitesinin yeniden insa ve yayinlanmasini tetikler.
-        Icerik degisiklikleri (urun, kategori, tema) vitrine yalniz rebuild sonrasi yansir. Ard arda
+        Bu buton, GitHub Actions üzerinden vitrin sitesinin yeniden inşa ve yayınlanmasını tetikler.
+        İçerik değişiklikleri (ürün, kategori, tema) vitrine yalnız rebuild sonrası yansır. Ard arda
         tetikleme 5 dakika kilitlenir.
       </p>
 
@@ -106,7 +106,7 @@ export function PublishPage() {
           size={14}
           style={{ animation: triggering ? "spin 1s linear infinite" : "none" }}
         />
-        {triggering ? "Tetikleniyor..." : "Vitrini Yeniden Insa Et"}
+        {triggering ? "Tetikleniyor..." : "Vitrini Yeniden İnşa Et"}
       </button>
 
       {result && (
@@ -161,7 +161,7 @@ export function PublishPage() {
             marginBottom: "var(--space-3)",
           }}
         >
-          Rebuild Sureci
+          Rebuild Süreci
         </h3>
         <ol
           style={{
@@ -172,11 +172,11 @@ export function PublishPage() {
             margin: 0,
           }}
         >
-          <li>Studio, Supabase Edge Function&apos;a imzali istek gonderir</li>
-          <li>Edge Function JWT + is_editor() dogrular, rate limit kontrol eder</li>
+          <li>Studio, Supabase Edge Function&apos;a imzalı istek gönderir</li>
+          <li>Edge Function JWT + is_editor() doğrular, rate limit kontrol eder</li>
           <li>GitHub Actions workflow tetiklenir (repository_dispatch)</li>
-          <li>Next.js statik export olusturulur, GitHub Pages&apos;e deploy edilir</li>
-          <li>Toplam sure yakl. 2-4 dakika</li>
+          <li>Next.js statik export oluşturulur, GitHub Pages&apos;e deploy edilir</li>
+          <li>Toplam süre yakl. 2-4 dakika</li>
         </ol>
       </div>
     </div>

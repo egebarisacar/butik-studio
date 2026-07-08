@@ -54,7 +54,7 @@ export function SortOptionsPage() {
     }
     const s = form.slug.trim() ? slugify(form.slug, "_") : slugify(form.label, "_");
     if (!s || !SLUG_UNDERSCORE_RE.test(s)) {
-      setError("Gecerli bir slug uretilemedi (yalniz kucuk harf, rakam, alt cizgi).");
+      setError("Geçerli bir slug üretilemedi (yalnız küçük harf, rakam, alt çizgi).");
       return;
     }
     setSaving(true);
@@ -79,7 +79,7 @@ export function SortOptionsPage() {
         .eq("id", editing.id));
     }
     if (dbError) {
-      setError(dbError.code === "23505" ? "Bu slug zaten kullaniliyor." : "Kaydedilemedi.");
+      setError(dbError.code === "23505" ? "Bu slug zaten kullanılıyor." : "Kaydedilemedi.");
     } else {
       setIsNew(false);
       setEditing(null);
@@ -89,7 +89,7 @@ export function SortOptionsPage() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Bu siralama secenegini silmek istediginizden emin misiniz?")) return;
+    if (!confirm("Bu sıralama seçeneğini silmek istediğinizden emin misiniz?")) return;
     const { error: delErr } = await supabase.from("sort_options").delete().eq("id", id);
     if (delErr) {
       setError("Silinemedi.");
@@ -130,7 +130,7 @@ export function SortOptionsPage() {
         <h1
           style={{ fontFamily: "var(--font-display)", fontSize: "22px", color: "var(--color-ink)" }}
         >
-          Siralama Secenekleri
+          Sıralama Seçenekleri
         </h1>
         <button
           onClick={openNew}
@@ -196,7 +196,7 @@ export function SortOptionsPage() {
                   setForm({ ...form, field: e.target.value as "created_at" | "price" })
                 }
               >
-                <option value="created_at">Olusturulma tarihi</option>
+                <option value="created_at">Oluşturulma tarihi</option>
                 <option value="price">Fiyat</option>
               </select>
             </div>
@@ -227,7 +227,7 @@ export function SortOptionsPage() {
               checked={form.is_default}
               onChange={(e) => setForm({ ...form, is_default: e.target.checked })}
             />
-            Varsayilan sirala
+            Varsayılan sırala
           </label>
           {error && (
             <p
@@ -268,7 +268,7 @@ export function SortOptionsPage() {
                 cursor: "pointer",
               }}
             >
-              Iptal
+              İptal
             </button>
           </div>
         </div>
@@ -277,7 +277,7 @@ export function SortOptionsPage() {
       <div style={{ border: "1px solid var(--color-sand)" }}>
         {options.length === 0 && (
           <p style={{ padding: "var(--space-5)", color: "var(--color-taupe)", fontSize: "13px" }}>
-            Henuz secenek yok.
+            Henüz seçenek yok.
           </p>
         )}
         {options.map((opt, i) => (
@@ -297,7 +297,7 @@ export function SortOptionsPage() {
                 {(opt.label as Record<string, string>)?.tr ?? opt.slug}
               </div>
               <div style={{ fontSize: "11px", color: "var(--color-taupe)" }}>
-                {opt.field} {opt.direction} {opt.is_default && "· Varsayilan"}
+                {opt.field} {opt.direction} {opt.is_default && "· Varsayılan"}
               </div>
             </div>
             <div style={{ display: "flex", gap: "var(--space-2)" }}>

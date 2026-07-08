@@ -19,7 +19,7 @@ Vitrin deposu: `manavgat-butik` (GitHub Pages, salt-okunur statik). Studio, vitr
 | Mağaza               | store_settings (telefon/WhatsApp/adres/Instagram/Shopier URL)                                                                                                                                                                                                                                           |
 | Tasarım              | Renkler+kontrast guard'ı, tipografi/yoğunluk, **animasyon aç/kapa + hero yüksekliği + kart görsel oranı**, bölüm düzeni (sıra/görünürlük/varyant/bg-fg + **renk swatch + kontrast uyarısı**), görseller (kaldırma dahil), preset'ler, geri-al (site_images dahil), **kaydedilmemiş değişiklik uyarısı** |
 | Yayınla              | trigger-rebuild Edge Function (rate-limit'li)                                                                                                                                                                                                                                                           |
-| Site Analizi         | Umami Cloud gömülü paylaşım panosu (iframe); `VITE_UMAMI_SHARE_URL` boşsa boş-durum yönergesi gösterir                                                                                                                                                                                                  |
+| Site Analizi         | Umami paylaşım-API'sinden beslenen yerel Genel Pano (özet kartlar + tablolar) ve Ürün İlgisi tablosu; `VITE_UMAMI_SHARE_URL` boşsa boş-durum yönergesi gösterir                                                                                                                                         |
 
 ## Hızlı Başlangıç
 
@@ -45,14 +45,14 @@ Gerçek değerler `.env.local` dosyasına girer — git'e girmez.
 
 ## Site Analizi
 
-"Site Analizi" sayfası, Umami Cloud'un herkese açık paylaşım panosunu (Share URL) iframe ile gömer — DB/RLS/Edge Function gerektirmez.
+"Site Analizi" sayfası, Umami Cloud'un herkese açık paylaşım panosunun (Share URL) verisini **client-side** çeker ve app estetiğinde yerel bir panoda gösterir — DB/RLS/Edge Function/API anahtarı gerektirmez. Bu, Umami'nin iç (belgesiz) paylaşım-API'sini kullanır (`src/lib/umami-share.ts`); Umami değiştirirse pano kırılabilir, o durumda sağ üstteki "Umami'de aç" yeni-sekme linki tam panoya erişimi korur.
 
 1. **Share URL al:** Umami Cloud (cloud.umami.is) → Settings → Websites → "Butik" (Edit) → **Share URL** özelliğini etkinleştir → oluşan `https://cloud.umami.is/share/<id>/…` linkini kopyala.
 2. **Vercel env:** Studio Vercel projesi → Settings → Environment Variables → `VITE_UMAMI_SHARE_URL` = kopyalanan link → kaydet → **Redeploy** (Vite env'i build-anı gömer; redeploy şart).
-3. **Yerel dev:** `.env.local`'a aynı değişkeni ekleyip `npm run dev` çalıştırınca CSP olmadığından pano yerelde de render olur (canlıda `vercel.json` CSP'sindeki `frame-src https://cloud.umami.is;` gerekir).
-4. **Cihaz doğrulama:** redeploy sonrası iPhone + Mac'te kurulu Studio app'inde "Site Analizi" panosunun app içinde (boş değil) render olduğunu doğrula; render olmazsa "Yeni sekmede aç" yedeği çalışır.
+3. **Yerel dev:** `.env.local`'a aynı değişkeni ekleyip `npm run dev` çalıştırınca pano yerelde de render olur.
+4. **Cihaz doğrulama:** redeploy sonrası iPhone + Mac'te kurulu Studio app'inde "Genel Pano" sekmesinin özet kartlar + tablolarla dolu render olduğunu doğrula.
 
-Sayfada ayrıca **"Ürün İlgisi"** sekmesi vardır (varsayılan görünüm): hangi ürünün en çok görüntülendiğini + satın-al/WhatsApp tıklamalarını listeleyen yerel tablo. Veri, aynı `VITE_UMAMI_SHARE_URL`'den türeyen Umami paylaşım panosundan **client-side** çekilir — API anahtarı/Pro plan gerekmez. Bu, Umami'nin iç (belgesiz) paylaşım-API'sini kullanır (`src/lib/umami-share.ts`); Umami değiştirirse tablo kırılabilir, o durumda "Genel Pano" sekmesindeki iframe yedek kalır.
+İki sekme vardır: **"Ürün İlgisi"** (varsayılan görünüm) hangi ürünün en çok görüntülendiğini + Shopier'e giden/WhatsApp tıklamalarını listeler; **"Genel Pano"** ziyaretçi/görüntülenme/hemen çıkma/ort. süre özet kartları + sayfa/yönlendiren/ülke/şehir/tarayıcı/işletim sistemi/cihaz/olay tablolarını gösterir. Aralık seçici (7 gün — 1 yıl) iki sekme arasında paylaşılır.
 
 ## Vercel Deploy
 
@@ -62,12 +62,18 @@ Sayfada ayrıca **"Ürün İlgisi"** sekmesi vardır (varsayılan görünüm): h
 
 ## App Olarak Kurulum (iPhone + Mac)
 
-Studio bir PWA'dır: `manifest.webmanifest` (standalone) + service worker (`vite-plugin-pwa`, autoUpdate) + 192/512 ikonlar + iOS meta etiketleri hazırdır. Kurulum HTTPS ister — yani önce Vercel deploy, sonra:
+Studio bir PWA'dır: `manifest.webmanifest` (standalone) + service worker (`vite-plugin-pwa`, `registerType:"prompt"`) + 192/512 ikonlar + iOS meta etiketleri hazırdır. Kurulum HTTPS ister — yani önce Vercel deploy, sonra:
 
-- **iPhone:** Safari'de Vercel URL'sini aç → Paylaş → **Ana Ekrana Ekle**. Uygulama Safari çerçevesiz (standalone) açılır; oturum localStorage'da kalıcıdır (`mb-studio-auth`), her açılışta login gerekmez. Yeni deploy'lar service worker autoUpdate ile kendiliğinden gelir.
+- **iPhone:** Safari'de Vercel URL'sini aç → Paylaş → **Ana Ekrana Ekle**. Uygulama Safari çerçevesiz (standalone) açılır; oturum localStorage'da kalıcıdır (`mb-studio-auth`), her açılışta login gerekmez. Yeni deploy'lar geldiğinde app içinde "Yeni sürüm hazır → Yenile" bildirimi çıkar (bkz. aşağıdaki "Güncellemeler / Sürüm").
 - **Mac:** Safari'de URL'yi aç → Dosya → **Dock'a Ekle** (veya Chrome'da adres çubuğundaki Yükle simgesi). Aynı standalone davranış.
 
 > `localhost:5173` üzerinden "app olarak kurulum" yapılamaz; tarayıcıdan kullanım yerelde, app kurulumu yalnız canlı HTTPS adresinde çalışır.
+
+## Güncellemeler / Sürüm
+
+Service worker `registerType:"prompt"` ile çalışır: yeni bir deploy geldiğinde app kendiliğinden yenilenmez (kaydedilmemiş içerik düzenlemesini ezmemek için) — bunun yerine ekranın altında **"Yeni sürüm hazır" → Yenile** bildirimi çıkar; "Yenile"ye basınca yeni sürüm devreye girer ve sayfa yenilenir. Nav menüsünün altında küçük **`sürüm <tarih commit-sha>`** damgası vardır — "Yenile" sonrası damganın değiştiğini görerek güncel sürümde olduğunuzu doğrulayabilirsiniz.
+
+> **Bir defalık geçiş notu (Faz 15 öncesi kurulu app'ler için):** Bu bildirim mekanizması Faz 15 ile eklendi; ondan önce kurulmuş bir Studio app'i hâlâ eski `autoUpdate` service worker'ında takılı kalabilir. Bu durumda bir kez elle güncelleme gerekir: iPhone'da app'i force-quit edin (gerekirse ana ekrandan silip Safari'den yeniden "Ana Ekrana Ekle" yapın), Mac'te kurulu app'i kapatıp yeniden açın ya da Safari'de Cmd+Shift+R yapın. Bundan sonraki her deploy yukarıdaki bildirimle görünür olur.
 
 ## Supabase Edge Function Sırları
 

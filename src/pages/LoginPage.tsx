@@ -12,7 +12,7 @@ export function LoginPage() {
     setError(null);
     setLoading(true);
     const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
-    if (authError) setError("Giris basarisiz. E-posta veya sifre yanlis.");
+    if (authError) setError("Giriş başarısız. E-posta veya şifre yanlış.");
     setLoading(false);
   }
 
@@ -103,7 +103,7 @@ export function LoginPage() {
                   marginBottom: "var(--space-2)",
                 }}
               >
-                Sifre
+                Şifre
               </label>
               <input
                 id="password"
@@ -158,7 +158,7 @@ export function LoginPage() {
                 transition: "background-color 0.15s",
               }}
             >
-              {loading ? "Giris yapiliyor..." : "Giris Yap"}
+              {loading ? "Giriş yapılıyor..." : "Giriş Yap"}
             </button>
           </div>
         </form>

@@ -32,17 +32,17 @@ export function FiltersPage() {
 
   async function saveFilter() {
     if (!filterName.trim()) {
-      setError("Filtre adi zorunludur.");
+      setError("Filtre adı zorunludur.");
       return;
     }
     const s = filterSlug.trim() ? slugify(filterSlug) : slugify(filterName);
     if (!s || !SLUG_RE.test(s)) {
-      setError("Gecerli bir slug uretilemedi (yalniz kucuk harf, rakam, tire).");
+      setError("Geçerli bir slug üretilemedi (yalnız küçük harf, rakam, tire).");
       return;
     }
-    // Vitrin query param'lariyla cakisan slug'lar yasak (gender/fiyat dahil)
+    // Vitrin query param'larıyla çakışan slug'lar yasak (gender/fiyat dahil)
     if (RESERVED_SLUGS.includes(s)) {
-      setError("Bu slug rezerve edilmistir.");
+      setError("Bu slug rezerve edilmiştir.");
       return;
     }
     setSaving(true);
@@ -61,7 +61,7 @@ export function FiltersPage() {
         .eq("id", editingFilter.id));
     }
     if (dbError) {
-      setError(dbError.code === "23505" ? "Bu slug zaten kullaniliyor." : "Kaydedilemedi.");
+      setError(dbError.code === "23505" ? "Bu slug zaten kullanılıyor." : "Kaydedilemedi.");
     } else {
       setIsNewFilter(false);
       setEditingFilter(null);
@@ -73,7 +73,7 @@ export function FiltersPage() {
   }
 
   async function deleteFilter(id: string) {
-    if (!confirm("Bu filtreyi (tum secenekleriyle birlikte) silmek istediginizden emin misiniz?"))
+    if (!confirm("Bu filtreyi (tüm seçenekleriyle birlikte) silmek istediğinizden emin misiniz?"))
       return;
     const { error: delErr } = await supabase.from("filters").delete().eq("id", id);
     if (delErr) {
@@ -85,12 +85,12 @@ export function FiltersPage() {
 
   async function saveOption(filterId: string) {
     if (!optionLabel.trim()) {
-      setError("Secenek etiketi zorunludur.");
+      setError("Seçenek etiketi zorunludur.");
       return;
     }
     const s = optionSlug.trim() ? slugify(optionSlug) : slugify(optionLabel);
     if (!s || !SLUG_RE.test(s)) {
-      setError("Gecerli bir slug uretilemedi (yalniz kucuk harf, rakam, tire).");
+      setError("Geçerli bir slug üretilemedi (yalnız küçük harf, rakam, tire).");
       return;
     }
     setSaving(true);
@@ -113,7 +113,7 @@ export function FiltersPage() {
         .eq("id", editingOption.id));
     }
     if (dbError) {
-      setError(dbError.code === "23505" ? "Bu slug zaten kullaniliyor." : "Kaydedilemedi.");
+      setError(dbError.code === "23505" ? "Bu slug zaten kullanılıyor." : "Kaydedilemedi.");
     } else {
       setIsNewOption(null);
       setEditingOption(null);
@@ -211,7 +211,7 @@ export function FiltersPage() {
               marginBottom: "var(--space-4)",
             }}
           >
-            {isNewFilter ? "Yeni Filtre" : "Duzenle"}
+            {isNewFilter ? "Yeni Filtre" : "Düzenle"}
           </h3>
           <div
             style={{
@@ -278,7 +278,7 @@ export function FiltersPage() {
                 cursor: "pointer",
               }}
             >
-              Iptal
+              İptal
             </button>
           </div>
         </div>
@@ -486,7 +486,7 @@ export function FiltersPage() {
                           cursor: "pointer",
                         }}
                       >
-                        Iptal
+                        İptal
                       </button>
                     </div>
                   </div>
@@ -512,7 +512,7 @@ export function FiltersPage() {
                     cursor: "pointer",
                   }}
                 >
-                  <Plus size={12} /> Secenek Ekle
+                  <Plus size={12} /> Seçenek Ekle
                 </button>
               </div>
             )}
@@ -520,7 +520,7 @@ export function FiltersPage() {
         ))}
         {filters.length === 0 && (
           <p style={{ padding: "var(--space-5)", color: "var(--color-taupe)", fontSize: "13px" }}>
-            Henuz filtre yok.
+            Henüz filtre yok.
           </p>
         )}
       </div>

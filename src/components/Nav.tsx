@@ -16,14 +16,14 @@ import { supabase } from "@/lib/supabase";
 
 const NAV_ITEMS = [
   { to: "/", label: "Pano", icon: LayoutDashboard, end: true },
-  { to: "/urunler", label: "Urunler", icon: Package },
+  { to: "/urunler", label: "Ürünler", icon: Package },
   { to: "/kategoriler", label: "Kategoriler", icon: Tag },
   { to: "/filtreler", label: "Filtreler", icon: SlidersHorizontal },
-  { to: "/siralama", label: "Siralama", icon: ArrowUpDown },
-  { to: "/icerik", label: "Icerik", icon: FileText },
-  { to: "/ayarlar", label: "Magaza", icon: Store },
-  { to: "/tasarim", label: "Tasarim", icon: Palette },
-  { to: "/yayinla", label: "Yayinla", icon: Send },
+  { to: "/siralama", label: "Sıralama", icon: ArrowUpDown },
+  { to: "/icerik", label: "İçerik", icon: FileText },
+  { to: "/ayarlar", label: "Mağaza", icon: Store },
+  { to: "/tasarim", label: "Tasarım", icon: Palette },
+  { to: "/yayinla", label: "Yayınla", icon: Send },
   { to: "/analiz", label: "Site Analizi", icon: BarChart3 },
 ];
 
@@ -130,8 +130,20 @@ export function Nav({ onNavigate }: NavProps) {
           }}
         >
           <LogOut size={14} />
-          <span>Cikis Yap</span>
+          <span>Çıkış Yap</span>
         </button>
+        <div
+          style={{
+            marginTop: "var(--space-2)",
+            paddingTop: "var(--space-2)",
+            borderTop: "1px solid rgba(255,255,255,0.08)",
+            fontSize: "10px",
+            letterSpacing: "0.06em",
+            color: "var(--color-taupe)",
+          }}
+        >
+          sürüm {__APP_BUILD__}
+        </div>
       </div>
     </nav>
   );

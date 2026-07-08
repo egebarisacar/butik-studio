@@ -40,12 +40,12 @@ export function CategoriesPage() {
 
   async function handleSave() {
     if (!nameTr.trim()) {
-      setError("Kategori adi zorunludur.");
+      setError("Kategori adı zorunludur.");
       return;
     }
     const s = slug.trim() ? slugify(slug) : slugify(nameTr);
     if (!s || !SLUG_RE.test(s)) {
-      setError("Gecerli bir slug uretilemedi (yalniz kucuk harf, rakam, tire).");
+      setError("Geçerli bir slug üretilemedi (yalnız küçük harf, rakam, tire).");
       return;
     }
     setSaving(true);
@@ -72,7 +72,7 @@ export function CategoriesPage() {
     } catch (e) {
       setError(
         (e as { code?: string })?.code === "23505"
-          ? "Bu slug zaten kullaniliyor."
+          ? "Bu slug zaten kullanılıyor."
           : "Kaydedilemedi.",
       );
     }
@@ -80,7 +80,7 @@ export function CategoriesPage() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Bu kategoriyi silmek istediginizden emin misiniz?")) return;
+    if (!confirm("Bu kategoriyi silmek istediğinizden emin misiniz?")) return;
     const { error: delErr } = await supabase.from("categories").delete().eq("id", id);
     if (delErr) {
       setError("Silinemedi.");
@@ -141,7 +141,7 @@ export function CategoriesPage() {
               marginBottom: "var(--space-4)",
             }}
           >
-            {isNew ? "Yeni Kategori" : "Duzenle"}
+            {isNew ? "Yeni Kategori" : "Düzenle"}
           </h3>
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
             <label
@@ -178,7 +178,7 @@ export function CategoriesPage() {
                 color: "var(--color-taupe)",
               }}
             >
-              Slug (bos birakılırsa otomatik)
+              Slug (boş bırakılırsa otomatik)
               <input
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
@@ -227,7 +227,7 @@ export function CategoriesPage() {
                   cursor: "pointer",
                 }}
               >
-                Iptal
+                İptal
               </button>
             </div>
           </div>
@@ -237,7 +237,7 @@ export function CategoriesPage() {
       <div style={{ border: "1px solid var(--color-sand)" }}>
         {categories.length === 0 && (
           <p style={{ padding: "var(--space-5)", color: "var(--color-taupe)", fontSize: "13px" }}>
-            Henuz kategori yok.
+            Henüz kategori yok.
           </p>
         )}
         {categories.map((cat, i) => (

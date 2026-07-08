@@ -7,11 +7,11 @@ const LOCALE_LABEL: Record<string, string> = { tr: "TR", en: "EN", de: "DE", ru:
 
 // Bilinen içerik anahtarları
 const CONTENT_KEYS = [
-  { key: "announcement", label: "Duyuru Cubugu" },
-  { key: "legal.kvkk", label: "KVKK Aydinlatma" },
-  { key: "legal.gizlilik", label: "Gizlilik ve Cerez" },
-  { key: "legal.kullanim", label: "Kullanim Kosullari" },
-  { key: "legal.satis", label: "Satis ve Iade" },
+  { key: "announcement", label: "Duyuru Çubuğu" },
+  { key: "legal.kvkk", label: "KVKK Aydınlatma" },
+  { key: "legal.gizlilik", label: "Gizlilik ve Çerez" },
+  { key: "legal.kullanim", label: "Kullanım Koşulları" },
+  { key: "legal.satis", label: "Satış ve İade" },
 ];
 
 export function SiteContentPage() {
@@ -55,7 +55,7 @@ export function SiteContentPage() {
       [activeLocale]: value,
     };
     // Supabase istemcisi throw etmez — error alanı kontrol edilmezse
-    // basarisiz kayit "Kaydedildi" gibi gorunur (RLS/CHECK reddi dahil).
+    // başarısız kayıt "Kaydedildi" gibi görünür (RLS/CHECK reddi dahil).
     const { error: upsertErr } = await supabase
       .from("site_content")
       .upsert({ key: activeKey, value: newValue }, { onConflict: "key" });
@@ -79,7 +79,7 @@ export function SiteContentPage() {
           marginBottom: "var(--space-6)",
         }}
       >
-        Icerik
+        İçerik
       </h1>
 
       {/* İçerik seçici */}
@@ -149,10 +149,10 @@ export function SiteContentPage() {
           style={{ fontSize: "11px", color: "var(--color-taupe)", marginBottom: "var(--space-2)" }}
         >
           {activeKey === "announcement"
-            ? "Vitrinin en ustundeki ince bantta gorunur (tek satir). Bos birakilirsa varsayilan slogan gosterilir."
+            ? "Vitrinin en üstündeki ince bantta görünür (tek satır). Boş bırakılırsa varsayılan slogan gösterilir."
             : activeLocale === "tr"
-              ? "TR metni zorunludur; diger diller bos birakılırsa TR fallback goruntulenir."
-              : "Bos birakılırsa TR metni kullanilir. Ceviri pipeline K4 korumasi: TR degismemisse otomatik ceviri bu alani ezmez."}
+              ? "TR metni zorunludur; diğer diller boş bırakılırsa TR fallback görüntülenir."
+              : "Boş bırakılırsa TR metni kullanılır. Çeviri pipeline K4 koruması: TR değişmemişse otomatik çeviri bu alanı ezmez."}
         </p>
         <textarea
           value={value}

@@ -91,7 +91,7 @@ export function Layout() {
           </span>
           <button
             onClick={() => setDrawerOpen((o) => !o)}
-            aria-label={drawerOpen ? "Menuyu kapat" : "Menuyu ac"}
+            aria-label={drawerOpen ? "Menüyü kapat" : "Menüyü aç"}
             aria-expanded={drawerOpen}
             style={{
               background: "none",

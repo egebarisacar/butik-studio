@@ -37,18 +37,18 @@ interface Stats {
 
 const ACTION_LABEL: Record<string, string> = {
   insert: "eklendi",
-  update: "guncellendi",
+  update: "güncellendi",
   delete: "silindi",
 };
 
 const TABLE_LABEL: Record<string, string> = {
-  products: "Urun",
+  products: "Ürün",
   categories: "Kategori",
   theme_tokens: "Tema",
-  site_content: "Icerik",
-  layout_config: "Duzen",
+  site_content: "İçerik",
+  layout_config: "Düzen",
   theme_presets: "Preset",
-  site_images: "Site gorseli",
+  site_images: "Site görseli",
 };
 
 export function DashboardPage() {
@@ -84,25 +84,25 @@ export function DashboardPage() {
         const draft = rows.filter((p) => p.status === "draft").length;
         const archived = rows.filter((p) => p.status === "archived").length;
 
-        // Icerik saglik uyarilari — yayindaki urunlerde eksik veri
+        // İçerik sağlık uyarıları — yayındaki ürünlerde eksik veri
         const warnings = [
           {
-            label: "Gorselsiz yayinda urun",
+            label: "Görselsiz yayında ürün",
             count: active.filter((p) => !p.images || p.images.length === 0).length,
             to: "/urunler",
           },
           {
-            label: "Shopier linki olmayan yayinda urun",
+            label: "Shopier linki olmayan yayında ürün",
             count: active.filter((p) => !p.shopier_url).length,
             to: "/urunler",
           },
           {
-            label: "Kategorisiz yayinda urun",
+            label: "Kategorisiz yayında ürün",
             count: active.filter((p) => !p.category_id).length,
             to: "/urunler",
           },
           {
-            label: "Stogu tukenen yayinda urun",
+            label: "Stoğu tükenen yayında ürün",
             count: active.filter((p) => p.stock_quantity === 0).length,
             to: "/urunler",
           },
@@ -129,7 +129,7 @@ export function DashboardPage() {
         <p style={ST.mutedText}>
           {email}
           {lastRebuild && (
-            <span> &middot; Son yayin: {new Date(lastRebuild).toLocaleString("tr-TR")}</span>
+            <span> &middot; Son yayın: {new Date(lastRebuild).toLocaleString("tr-TR")}</span>
           )}
         </p>
       </div>
@@ -144,9 +144,9 @@ export function DashboardPage() {
             marginBottom: "var(--space-8)",
           }}
         >
-          <StatCard label="Yayinda Urun" value={stats.products.active} color="var(--color-clay)" />
+          <StatCard label="Yayında Ürün" value={stats.products.active} color="var(--color-clay)" />
           <StatCard label="Taslak" value={stats.products.draft} color="var(--color-taupe)" />
-          <StatCard label="Arsivlendi" value={stats.products.archived} color="var(--color-sand)" />
+          <StatCard label="Arşivlendi" value={stats.products.archived} color="var(--color-sand)" />
           <StatCard label="Kategori" value={stats.categories} color="var(--color-charcoal)" />
         </div>
       )}
@@ -154,7 +154,7 @@ export function DashboardPage() {
       {/* İçerik sağlık uyarıları */}
       {stats && stats.warnings.length > 0 && (
         <div style={{ marginBottom: "var(--space-8)" }}>
-          <h2 style={ST.sectionTitle}>Icerik Uyarilari</h2>
+          <h2 style={ST.sectionTitle}>İçerik Uyarıları</h2>
           <div style={{ display: "grid", gap: "var(--space-2)" }}>
             {stats.warnings.map((w) => (
               <Link
@@ -183,7 +183,7 @@ export function DashboardPage() {
 
       {/* Hızlı erişim */}
       <div style={{ marginBottom: "var(--space-8)" }}>
-        <h2 style={ST.sectionTitle}>Hizli Erisim</h2>
+        <h2 style={ST.sectionTitle}>Hızlı Erişim</h2>
         <div
           style={{
             display: "grid",
@@ -191,18 +191,18 @@ export function DashboardPage() {
             gap: "var(--space-3)",
           }}
         >
-          <QuickLink to="/urunler/yeni" icon={Package} label="Yeni Urun Ekle" />
+          <QuickLink to="/urunler/yeni" icon={Package} label="Yeni Ürün Ekle" />
           <QuickLink to="/kategoriler" icon={Tag} label="Kategoriler" />
           <QuickLink to="/filtreler" icon={SlidersHorizontal} label="Filtreler" />
-          <QuickLink to="/tasarim" icon={Palette} label="Tasarim" />
-          <QuickLink to="/yayinla" icon={Send} label="Vitrin Yayinla" />
+          <QuickLink to="/tasarim" icon={Palette} label="Tasarım" />
+          <QuickLink to="/yayinla" icon={Send} label="Vitrin Yayınla" />
         </div>
       </div>
 
       {/* Son işlemler (audit_log) */}
       {activity.length > 0 && (
         <div>
-          <h2 style={ST.sectionTitle}>Son Islemler</h2>
+          <h2 style={ST.sectionTitle}>Son İşlemler</h2>
           <div style={{ border: "1px solid var(--color-sand)" }}>
             {activity.map((a, i) => (
               <div

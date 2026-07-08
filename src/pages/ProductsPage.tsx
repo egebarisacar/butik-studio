@@ -5,9 +5,9 @@ import { supabase } from "@/lib/supabase";
 import type { Product } from "@/types";
 
 const STATUS_LABEL: Record<string, string> = {
-  active: "Yayinda",
+  active: "Yayında",
   draft: "Taslak",
-  archived: "Arsiv",
+  archived: "Arşiv",
 };
 const STATUS_COLOR: Record<string, string> = {
   active: "var(--color-clay)",
@@ -59,7 +59,7 @@ export function ProductsPage() {
             color: "var(--color-ink)",
           }}
         >
-          Urunler
+          Ürünler
         </h1>
         <Link
           to="/urunler/yeni"
@@ -76,7 +76,7 @@ export function ProductsPage() {
             textTransform: "uppercase",
           }}
         >
-          <Plus size={14} /> Yeni Urun
+          <Plus size={14} /> Yeni Ürün
         </Link>
       </div>
 
@@ -95,7 +95,7 @@ export function ProductsPage() {
         <Search size={14} style={{ color: "var(--color-taupe)", flexShrink: 0 }} />
         <input
           type="text"
-          placeholder="Urun ara..."
+          placeholder="Ürün ara..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           style={{
@@ -112,9 +112,9 @@ export function ProductsPage() {
 
       {/* Liste */}
       {loading ? (
-        <p style={{ color: "var(--color-taupe)", fontSize: "13px" }}>Yukleniyor...</p>
+        <p style={{ color: "var(--color-taupe)", fontSize: "13px" }}>Yükleniyor...</p>
       ) : filtered.length === 0 ? (
-        <p style={{ color: "var(--color-taupe)", fontSize: "13px" }}>Urun bulunamadi.</p>
+        <p style={{ color: "var(--color-taupe)", fontSize: "13px" }}>Ürün bulunamadı.</p>
       ) : (
         <div style={{ border: "1px solid var(--color-sand)" }}>
           {filtered.map((p, i) => (
