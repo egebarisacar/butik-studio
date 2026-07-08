@@ -19,6 +19,7 @@ Vitrin deposu: `manavgat-butik` (GitHub Pages, salt-okunur statik). Studio, vitr
 | Mağaza               | store_settings (telefon/WhatsApp/adres/Instagram/Shopier URL)                                                                                                                                                                                                                                           |
 | Tasarım              | Renkler+kontrast guard'ı, tipografi/yoğunluk, **animasyon aç/kapa + hero yüksekliği + kart görsel oranı**, bölüm düzeni (sıra/görünürlük/varyant/bg-fg + **renk swatch + kontrast uyarısı**), görseller (kaldırma dahil), preset'ler, geri-al (site_images dahil), **kaydedilmemiş değişiklik uyarısı** |
 | Yayınla              | trigger-rebuild Edge Function (rate-limit'li)                                                                                                                                                                                                                                                           |
+| Site Analizi         | Umami Cloud gömülü paylaşım panosu (iframe); `VITE_UMAMI_SHARE_URL` boşsa boş-durum yönergesi gösterir                                                                                                                                                                                                  |
 
 ## Hızlı Başlangıç
 
@@ -33,13 +34,23 @@ npm run dev          # http://localhost:5173 (port doluysa 5174)
 
 ## Env Değişkenleri
 
-| Değişken                 | Açıklama                                             |
-| ------------------------ | ---------------------------------------------------- |
-| `VITE_SUPABASE_URL`      | Supabase proje URL (Project Settings > API)          |
-| `VITE_SUPABASE_ANON_KEY` | Supabase anon/public key                             |
-| `VITE_APP_URL`           | Yerelde `http://localhost:5173`; üretimde Vercel URL |
+| Değişken                 | Açıklama                                                                                     |
+| ------------------------ | -------------------------------------------------------------------------------------------- |
+| `VITE_SUPABASE_URL`      | Supabase proje URL (Project Settings > API)                                                  |
+| `VITE_SUPABASE_ANON_KEY` | Supabase anon/public key                                                                     |
+| `VITE_APP_URL`           | Yerelde `http://localhost:5173`; üretimde Vercel URL                                         |
+| `VITE_UMAMI_SHARE_URL`   | Umami "Site Analizi" panosu — herkese açık Share URL, sır değil (opsiyonel; boşsa boş-durum) |
 
 Gerçek değerler `.env.local` dosyasına girer — git'e girmez.
+
+## Site Analizi
+
+"Site Analizi" sayfası, Umami Cloud'un herkese açık paylaşım panosunu (Share URL) iframe ile gömer — DB/RLS/Edge Function gerektirmez.
+
+1. **Share URL al:** Umami Cloud (cloud.umami.is) → Settings → Websites → "Butik" (Edit) → **Share URL** özelliğini etkinleştir → oluşan `https://cloud.umami.is/share/<id>/…` linkini kopyala.
+2. **Vercel env:** Studio Vercel projesi → Settings → Environment Variables → `VITE_UMAMI_SHARE_URL` = kopyalanan link → kaydet → **Redeploy** (Vite env'i build-anı gömer; redeploy şart).
+3. **Yerel dev:** `.env.local`'a aynı değişkeni ekleyip `npm run dev` çalıştırınca CSP olmadığından pano yerelde de render olur (canlıda `vercel.json` CSP'sindeki `frame-src https://cloud.umami.is;` gerekir).
+4. **Cihaz doğrulama:** redeploy sonrası iPhone + Mac'te kurulu Studio app'inde "Site Analizi" panosunun app içinde (boş değil) render olduğunu doğrula; render olmazsa "Yeni sekmede aç" yedeği çalışır.
 
 ## Vercel Deploy
 

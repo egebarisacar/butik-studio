@@ -10,6 +10,7 @@ import {
   LogOut,
   LayoutDashboard,
   Store,
+  BarChart3,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -23,6 +24,7 @@ const NAV_ITEMS = [
   { to: "/ayarlar", label: "Magaza", icon: Store },
   { to: "/tasarim", label: "Tasarim", icon: Palette },
   { to: "/yayinla", label: "Yayinla", icon: Send },
+  { to: "/analiz", label: "Site Analizi", icon: BarChart3 },
 ];
 
 interface NavProps {

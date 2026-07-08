@@ -11,6 +11,7 @@ import { SiteContentPage } from "@/pages/SiteContentPage";
 import { DesignPage } from "@/pages/DesignPage";
 import { StoreSettingsPage } from "@/pages/StoreSettingsPage";
 import { PublishPage } from "@/pages/PublishPage";
+import { AnalyticsPage } from "@/pages/AnalyticsPage";
 
 export function App() {
   return (
@@ -31,6 +32,7 @@ export function App() {
             <Route path="tema" element={<Navigate to="/tasarim" replace />} />
             <Route path="tasarim" element={<DesignPage />} />
             <Route path="yayinla" element={<PublishPage />} />
+            <Route path="analiz" element={<AnalyticsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
