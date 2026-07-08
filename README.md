@@ -52,6 +52,8 @@ Gerçek değerler `.env.local` dosyasına girer — git'e girmez.
 3. **Yerel dev:** `.env.local`'a aynı değişkeni ekleyip `npm run dev` çalıştırınca CSP olmadığından pano yerelde de render olur (canlıda `vercel.json` CSP'sindeki `frame-src https://cloud.umami.is;` gerekir).
 4. **Cihaz doğrulama:** redeploy sonrası iPhone + Mac'te kurulu Studio app'inde "Site Analizi" panosunun app içinde (boş değil) render olduğunu doğrula; render olmazsa "Yeni sekmede aç" yedeği çalışır.
 
+Sayfada ayrıca **"Ürün İlgisi"** sekmesi vardır (varsayılan görünüm): hangi ürünün en çok görüntülendiğini + satın-al/WhatsApp tıklamalarını listeleyen yerel tablo. Veri, aynı `VITE_UMAMI_SHARE_URL`'den türeyen Umami paylaşım panosundan **client-side** çekilir — API anahtarı/Pro plan gerekmez. Bu, Umami'nin iç (belgesiz) paylaşım-API'sini kullanır (`src/lib/umami-share.ts`); Umami değiştirirse tablo kırılabilir, o durumda "Genel Pano" sekmesindeki iframe yedek kalır.
+
 ## Vercel Deploy
 
 1. Bu repoyu Vercel'e import et (Framework Preset: **Vite** otomatik algılanır; build `npm run build`, çıktı `dist/`).
